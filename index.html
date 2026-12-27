@@ -1,0 +1,2316 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="terracotta">
+  <title>Ruang Baca — Arsip Fanfic AO3 Pribadi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root,
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+
+      /* Tema Gelap (bawaan): espresso, cocoa/chestnut, cream lembut, terracotta & sage redup */
+      --background: #191310;
+      --surface-container-low: #231b16;
+      --surface-container: #2c221c;
+      --surface-container-high: #372b24;
+
+      --on-surface: #f2e8da;
+      --on-surface-variant: #c8b8a6;
+
+      --outline: #7c695a;
+      --outline-variant: #3f3128;
+
+      --primary: #d47a57;
+      --on-primary: #191310;
+      --primary-container: #3a241b;
+      --on-primary-container: #f0b69c;
+      --secondary: #c9a66b;
+      --tertiary: #7ea892;
+      --tertiary-container: #22322a;
+      --on-tertiary-container: #b9d7c7;
+      --error: #df7068;
+      --on-error: #191310;
+
+      --positive: #7ea892;
+      --warning: #c9a66b;
+      --focus: #d47a57;
+
+      --data-1: #d47a57;
+      --data-2: #7ea892;
+      --data-3: #c9a66b;
+      --data-4: #b57b72;
+      --data-context: #7c695a;
+
+      --font-headline: 'Cormorant Garamond', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-label: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+      --rounded: 0.5rem;
+      --rounded-lg: 0.875rem;
+      --rounded-arch: 24px 24px 10px 10px;
+      --rounded-full: 9999px;
+
+      --soft-shadow: 0 4px 20px rgb(12 8 6 / 0.28);
+      --soft-shadow-raised: 0 10px 30px rgb(12 8 6 / 0.42);
+      --warm-hairline: 1px solid var(--outline-variant);
+      --brass-gradient: linear-gradient(90deg, transparent, var(--outline), transparent);
+      --scrim: rgb(15 11 9 / 0.72);
+      --star-empty: #5a4a3f;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.85rem, 1.45rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 380ms;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+
+      /* Tema Terang: cream hangat, panel cream/cokelat muda, teks cocoa, terracotta lembut */
+      --background: #f6efe4;
+      --surface-container-low: #eee3d3;
+      --surface-container: #e6d7c3;
+      --surface-container-high: #dcc9b1;
+
+      --on-surface: #2d1f18;
+      --on-surface-variant: #5d4a3e;
+
+      --outline: #998371;
+      --outline-variant: #d7c5b0;
+
+      --primary: #a84829;
+      --on-primary: #f6efe4;
+      --primary-container: #efe0d3;
+      --on-primary-container: #7c3018;
+      --secondary: #825d27;
+      --tertiary: #2d6654;
+      --tertiary-container: #dde9e2;
+      --on-tertiary-container: #1f4a3d;
+      --error: #a6342e;
+      --on-error: #f6efe4;
+
+      --positive: #2d6654;
+      --warning: #825d27;
+      --focus: #a84829;
+
+      --data-1: #a84829;
+      --data-2: #2d6654;
+      --data-3: #825d27;
+      --data-4: #8c4743;
+      --data-context: #998371;
+
+      --soft-shadow: 0 4px 18px rgb(45 31 24 / 0.06);
+      --soft-shadow-raised: 0 10px 28px rgb(45 31 24 / 0.10);
+      --scrim: rgb(45 31 24 / 0.48);
+      --star-empty: #bfa995;
+    }
+
+    /* Base reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background-color var(--dur-short) var(--ease-in-out),
+                  color var(--dur-short) var(--ease-in-out);
+    }
+
+    header {
+      position: static !important;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      color: var(--on-primary-container);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .page-grid * {
+      min-width: 0;
+    }
+
+    /* Header */
+    .site-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--warm-hairline);
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .brand-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--secondary);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+    }
+
+    .brand-title em {
+      font-style: italic;
+      color: var(--primary);
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 55ch;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Theme Toggle */
+    .theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs);
+      gap: var(--space-xs);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border: 0;
+      border-radius: var(--rounded-full);
+      background-color: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out),
+                  color var(--dur-micro) var(--ease-in-out);
+    }
+
+    .theme-btn:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container);
+    }
+
+    .theme-btn[aria-pressed="true"] {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      box-shadow: var(--soft-shadow);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      line-height: 1.2;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--on-primary-container);
+      color: var(--background);
+      box-shadow: var(--soft-shadow);
+    }
+
+    :root[data-theme="dark"] .btn-primary:hover {
+      background-color: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--on-surface-variant);
+      border-color: var(--outline-variant);
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .btn-danger {
+      background-color: var(--error);
+      color: var(--on-error);
+    }
+
+    .btn-danger:hover {
+      opacity: 0.9;
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+
+    /* Summary & Search Section */
+    .workspace-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+
+    .search-field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .search-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-md);
+      min-height: 48px;
+      transition: box-shadow var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .search-input-wrap:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-container);
+    }
+
+    .search-icon {
+      color: var(--on-surface-variant);
+      flex-shrink: 0;
+      display: inline-flex;
+    }
+
+    .search-input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      min-height: 40px;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--on-surface-variant);
+      opacity: 0.85;
+    }
+
+    .search-clear-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border: 0;
+      border-radius: var(--rounded);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .search-clear-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .search-clear-btn[hidden] {
+      display: none;
+    }
+
+    /* Summary Cards (Arch silhouette from Terracotta) */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(120px, 1fr));
+      gap: var(--space-md);
+    }
+
+    .arch-stat {
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-md) var(--space-lg);
+      text-align: center;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .arch-stat.is-accent {
+      background-color: var(--primary-container);
+      border-color: var(--outline);
+    }
+
+    .stat-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .arch-stat.is-accent .stat-label {
+      color: var(--on-primary-container);
+    }
+
+    .stat-value {
+      display: block;
+      margin-top: var(--space-xs);
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.875rem;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    /* Toast / Feedback Banner */
+    .toast-region {
+      position: fixed;
+      bottom: var(--space-lg);
+      right: var(--space-lg);
+      z-index: 60;
+      max-width: min(380px, calc(100vw - 2 * var(--space-lg)));
+      pointer-events: none;
+    }
+
+    .toast-banner {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-md) var(--space-lg);
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 1px solid var(--tertiary);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--soft-shadow-raised);
+      font-weight: 600;
+      pointer-events: auto;
+      animation: fadeDrift var(--dur-short) var(--ease-out);
+    }
+
+    .toast-banner[hidden] {
+      display: none;
+    }
+
+    /* Card Grid */
+    .archive-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .ornament-rule {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .ornament-rule::before,
+    .ornament-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--brass-gradient);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .fic-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      transition: transform var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+      animation: fadeDrift var(--dur-long) var(--ease-out) both;
+    }
+
+    .fic-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--soft-shadow-raised);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .card-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .card-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      color: var(--on-surface);
+      overflow-wrap: break-word;
+    }
+
+    .fav-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      border: var(--warm-hairline);
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color var(--dur-micro) var(--ease-in-out),
+                  color var(--dur-micro) var(--ease-in-out);
+    }
+
+    .fav-toggle-btn:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .fav-toggle-btn[aria-pressed="true"] {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    .card-meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .pairing-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .star-display {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      color: var(--secondary);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .star-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .star-icon.is-empty {
+      color: var(--star-empty);
+    }
+
+    .card-review-excerpt {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: break-word;
+    }
+
+    .fic-link-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container);
+      border-radius: var(--rounded);
+      border: var(--warm-hairline);
+    }
+
+    .fic-link-caption {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .fic-link-anchor {
+      color: var(--primary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      word-break: break-all;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      display: inline-block;
+      padding-block: 4px;
+    }
+
+    .fic-link-anchor:hover {
+      color: var(--on-primary-container);
+    }
+
+    .card-date {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--warm-hairline);
+    }
+
+    /* Inline Delete Confirmation Box */
+    .delete-confirm-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background-color: var(--surface-container-high);
+      border: 1px solid var(--error);
+      border-radius: var(--rounded);
+    }
+
+    .delete-confirm-text {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .delete-confirm-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Empty & No-Match States */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--space-md);
+      padding: var(--space-2xl) var(--space-lg);
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-arch);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .empty-icon-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      height: 60px;
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .empty-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .empty-desc {
+      margin: 0;
+      max-width: 48ch;
+      color: var(--on-surface-variant);
+    }
+
+    /* Overlay Panels (Form & Detail) */
+    .panel-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: var(--scrim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      overflow-y: auto;
+    }
+
+    .panel-backdrop[hidden] {
+      display: none;
+    }
+
+    .panel-dialog {
+      width: 100%;
+      max-width: 620px;
+      max-height: calc(100vh - 2 * var(--space-md));
+      overflow-y: auto;
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--soft-shadow-raised);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      animation: fadeDrift var(--dur-short) var(--ease-out);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--warm-hairline);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.5rem, 1.2rem + 0.8vw, 1.875rem);
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+
+    .icon-close-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--rounded-full);
+      border: var(--warm-hairline);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .icon-close-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    /* Form Controls */
+    .fic-form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .form-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .badge-req {
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.8125rem;
+    }
+
+    .badge-opt {
+      color: var(--on-surface-variant);
+      font-weight: 400;
+      font-size: 0.8125rem;
+    }
+
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 46px;
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .form-textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder {
+      color: var(--on-surface-variant);
+      opacity: 0.8;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-container);
+    }
+
+    .form-input.has-error {
+      border-color: var(--error);
+    }
+
+    .field-error {
+      margin: 0;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--error);
+    }
+
+    .field-error[hidden] {
+      display: none;
+    }
+
+    .duplicate-notice {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+    }
+
+    .duplicate-notice[hidden] {
+      display: none;
+    }
+
+    /* Rating Picker */
+    .rating-picker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .star-pick-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border: var(--warm-hairline);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      color: var(--star-empty);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+
+    .star-pick-btn:hover {
+      background-color: var(--surface-container);
+      transform: scale(1.04);
+    }
+
+    .star-pick-btn.is-selected {
+      background-color: var(--surface-container-high);
+      color: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    .rating-caption {
+      margin-left: var(--space-sm);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .rating-clear-btn {
+      margin-left: auto;
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-full);
+      background-color: transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .rating-clear-btn:hover {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .rating-clear-btn[hidden] {
+      display: none;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: var(--warm-hairline);
+    }
+
+    /* Detail View Content */
+    .detail-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .detail-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .detail-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .detail-value {
+      margin: 0;
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      overflow-wrap: break-word;
+    }
+
+    .detail-review-text {
+      margin: 0;
+      padding: var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded);
+      white-space: pre-wrap;
+      line-height: 1.65;
+      color: var(--on-surface);
+      overflow-wrap: break-word;
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: var(--warm-hairline);
+    }
+
+    /* Footer: Cadangan & Tentang */
+    .site-footer {
+      margin-top: var(--space-lg);
+      padding-top: var(--space-xl);
+      border-top: var(--warm-hairline);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+    }
+
+    .footer-card {
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .footer-heading {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .footer-text {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      line-height: 1.6;
+      max-width: 65ch;
+    }
+
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .export-feedback {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+
+    .export-feedback[hidden] {
+      display: none;
+    }
+
+    @keyframes fadeDrift {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 780px) {
+      .workspace-bar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .site-footer {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .panel-dialog {
+        padding: var(--space-lg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Header -->
+    <header class="site-header">
+      <div class="brand-group">
+        <span class="brand-kicker">Rak Arsip Pribadi</span>
+        <h1 class="brand-title">Ruang <em>Baca</em></h1>
+        <p class="brand-subtitle">Catatan dan arsip pribadi untuk fanfic AO3 yang sudah kamu baca.</p>
+      </div>
+
+      <div class="header-actions">
+        <div class="theme-switcher" role="group" aria-label="Pilih tema tampilan">
+          <button type="button" id="btn-theme-dark" class="theme-btn" aria-pressed="true" onclick="setTheme('dark')">
+            <i data-lucide="moon" aria-hidden="true" width="16" height="16"></i>
+            <span>Gelap</span>
+          </button>
+          <button type="button" id="btn-theme-light" class="theme-btn" aria-pressed="false" onclick="setTheme('light')">
+            <i data-lucide="sun" aria-hidden="true" width="16" height="16"></i>
+            <span>Terang</span>
+          </button>
+        </div>
+
+        <button type="button" id="btn-add-top" class="btn btn-primary" onclick="openAddForm()">
+          <span>+ Tambah fanfic</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Ringkasan & Pencarian -->
+    <section class="workspace-bar" aria-label="Pencarian dan ringkasan arsip">
+      <div class="search-field-group">
+        <label for="search-input" class="field-label">Cari arsip</label>
+        <div class="search-input-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <i data-lucide="search" width="18" height="18"></i>
+          </span>
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="Cari judul, pairing, review, atau link…"
+            oninput="handleSearchInput(this.value)"
+            autocomplete="off"
+          >
+          <button
+            type="button"
+            id="btn-clear-search"
+            class="search-clear-btn"
+            onclick="clearSearch()"
+            aria-label="Hapus teks pencarian"
+            hidden
+          >
+            <i data-lucide="x" aria-hidden="true" width="15" height="15"></i>
+            <span>Hapus</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="summary-strip" aria-label="Ringkasan jumlah arsip">
+        <div class="arch-stat">
+          <span class="stat-label">Total Arsip</span>
+          <span id="stat-total" class="stat-value">0</span>
+        </div>
+        <div class="arch-stat is-accent">
+          <span class="stat-label">Favorit</span>
+          <span id="stat-favorites" class="stat-value">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daftar Arsip -->
+    <main class="archive-section" aria-live="polite">
+      <div class="ornament-rule" aria-hidden="true">◆ Koleksi Terarsip ◆</div>
+      <div id="archive-container"></div>
+    </main>
+
+    <!-- Cadangan & Tentang -->
+    <footer class="site-footer">
+      <section class="footer-card" aria-labelledby="heading-backup">
+        <h2 id="heading-backup" class="footer-heading">Cadangan Arsip</h2>
+        <p class="footer-text">
+          Unduh seluruh daftar fanfic dan catatan pribadimu sebagai salinan cadangan ke perangkatmu.
+        </p>
+        <div class="export-actions">
+          <button type="button" id="btn-export-json" class="btn btn-secondary btn-sm" onclick="exportArchive('json')">
+            <i data-lucide="download" aria-hidden="true" width="16" height="16"></i>
+            <span>Unduh JSON</span>
+          </button>
+          <button type="button" id="btn-export-csv" class="btn btn-secondary btn-sm" onclick="exportArchive('csv')">
+            <i data-lucide="file-spreadsheet" aria-hidden="true" width="16" height="16"></i>
+            <span>Unduh CSV</span>
+          </button>
+        </div>
+        <p id="export-feedback" class="export-feedback" hidden></p>
+      </section>
+
+      <section class="footer-card" aria-labelledby="heading-about">
+        <h2 id="heading-about" class="footer-heading">Tentang</h2>
+        <p class="footer-text">
+          <strong>Ruang Baca</strong> menyimpan hanya tautan AO3 dan data yang kamu tulis sendiri—tanpa mengambil metadata otomatis dari AO3 dan tanpa menyimpan teks isi cerita.
+        </p>
+        <p class="footer-text">
+          Penyimpanan data dan pilihan tema menggunakan penyimpanan aplikasi pada ruang kerja ini (atau tersimpan di sesi perangkat ini saja jika dibuka sebagai file lokal/statis tanpa backend). Data tidak otomatis tersinkron ke perangkat lain, dan pengguna lain pada situs yang dibagikan hanya melihat masukan mereka masing-masing.
+        </p>
+      </section>
+    </footer>
+  </div>
+
+  <!-- Form Tambah / Edit Panel -->
+  <div id="form-backdrop" class="panel-backdrop" role="dialog" aria-modal="true" aria-labelledby="form-modal-title" hidden onclick="handleBackdropClick(event, 'form')">
+    <div class="panel-dialog">
+      <div class="panel-header">
+        <h2 id="form-modal-title" class="panel-title">Tambah fanfic</h2>
+        <button type="button" class="icon-close-btn" aria-label="Tutup formulir" onclick="closeForm()">
+          <i data-lucide="x" aria-hidden="true" width="20" height="20"></i>
+        </button>
+      </div>
+
+      <form id="fic-form" class="fic-form" onsubmit="handleFormSubmit(event)" novalidate>
+        <div class="form-field">
+          <label for="field-link" class="form-label">
+            Link AO3 <span class="badge-req">(wajib)</span>
+          </label>
+          <input
+            type="text"
+            id="field-link"
+            class="form-input"
+            placeholder="https://archiveofourown.org/works/..."
+            oninput="handleLinkInputChange()"
+          >
+          <p id="error-link" class="field-error" hidden></p>
+          <div id="duplicate-notice" class="duplicate-notice" hidden>
+            <span id="duplicate-notice-text"></span>
+            <div>
+              <button type="button" id="btn-open-duplicate" class="btn btn-secondary btn-sm" onclick="openDuplicateEntry()">
+                Buka entri yang sudah ada
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="field-title" class="form-label">
+            Judul fanfic <span class="badge-req">(wajib)</span>
+          </label>
+          <input
+            type="text"
+            id="field-title"
+            class="form-input"
+            placeholder="Tulis judul fanfic"
+            oninput="clearFieldError('title')"
+          >
+          <p id="error-title" class="field-error" hidden></p>
+        </div>
+
+        <div class="form-field">
+          <label for="field-pairing" class="form-label">
+            Pairing / relationship <span class="badge-opt">(opsional)</span>
+          </label>
+          <input
+            type="text"
+            id="field-pairing"
+            class="form-input"
+            placeholder="Contoh: Karakter A/Karakter B"
+          >
+        </div>
+
+        <div class="form-field">
+          <span class="form-label" id="rating-group-label">
+            Rating pribadi 1–5 bintang <span class="badge-opt">(opsional)</span>
+          </span>
+          <div class="rating-picker" role="group" aria-labelledby="rating-group-label">
+            <button type="button" class="star-pick-btn" data-star="1" aria-label="1 bintang" aria-pressed="false" onclick="setFormRating(1)">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </button>
+            <button type="button" class="star-pick-btn" data-star="2" aria-label="2 bintang" aria-pressed="false" onclick="setFormRating(2)">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </button>
+            <button type="button" class="star-pick-btn" data-star="3" aria-label="3 bintang" aria-pressed="false" onclick="setFormRating(3)">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </button>
+            <button type="button" class="star-pick-btn" data-star="4" aria-label="4 bintang" aria-pressed="false" onclick="setFormRating(4)">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </button>
+            <button type="button" class="star-pick-btn" data-star="5" aria-label="5 bintang" aria-pressed="false" onclick="setFormRating(5)">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </button>
+            <span id="form-rating-caption" class="rating-caption">Belum diberi rating</span>
+            <button type="button" id="btn-clear-rating" class="rating-clear-btn" onclick="setFormRating(0)" hidden>Hapus rating</button>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="field-review" class="form-label">
+            Review atau catatan pribadi <span class="badge-opt">(opsional)</span>
+          </label>
+          <textarea
+            id="field-review"
+            class="form-textarea"
+            placeholder="Tulis kesan, catatan, atau pengingat pribadimu tentang fanfic ini…"
+          ></textarea>
+        </div>
+
+        <div class="form-field">
+          <span class="form-label">Favorit</span>
+          <div>
+            <button type="button" id="btn-form-favorite" class="fav-toggle-btn" aria-pressed="false" onclick="toggleFormFavorite()">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              <span id="form-favorite-label">Tidak aktif</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeForm()">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Detail Panel -->
+  <div id="detail-backdrop" class="panel-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title" hidden onclick="handleBackdropClick(event, 'detail')">
+    <div class="panel-dialog">
+      <div class="panel-header">
+        <h2 id="detail-modal-title" class="panel-title">Detail fanfic</h2>
+        <button type="button" class="icon-close-btn" aria-label="Tutup detail" onclick="closeDetail()">
+          <i data-lucide="x" aria-hidden="true" width="20" height="20"></i>
+        </button>
+      </div>
+
+      <div id="detail-content" class="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Status -->
+  <div class="toast-region" aria-live="polite" aria-atomic="true">
+    <div id="toast-banner" class="toast-banner" hidden>
+      <i data-lucide="check-circle-2" aria-hidden="true" width="18" height="18"></i>
+      <span id="toast-text"></span>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const appState = {
+      theme: `dark`,
+      entries: [],
+      searchQuery: ``,
+      editingId: null,
+      detailId: null,
+      pendingDeleteId: null,
+      detailConfirmDelete: false,
+      formRating: 0,
+      formFavorite: false,
+      duplicateEntryId: null
+    };
+
+    let toastTimer = null;
+
+    function wireExternalLinkTargets(root) {
+      if (!root) return;
+      const links = root.querySelectorAll(`.js-ao3-link`);
+      links.forEach(function (anchor) {
+        anchor.setAttribute(`target`, `_` + `blank`);
+      });
+    }
+
+    function refreshLucideIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? `` : value)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function isSafeLinkHref(rawUrl) {
+      const trimmed = String(rawUrl || ``).trim();
+      if (!trimmed) return false;
+      const lower = trimmed.toLowerCase();
+      if (lower.startsWith(`javascript:`) || lower.startsWith(`data:`) || lower.startsWith(`vbscript:`)) {
+        return false;
+      }
+      return true;
+    }
+
+    function generateId() {
+      if (window.crypto && typeof window.crypto.randomUUID === `function`) {
+        return window.crypto.randomUUID();
+      }
+      return `fic-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function formatIndonesianDate(isoString) {
+      if (!isoString) return ``;
+      const date = new Date(isoString);
+      if (Number.isNaN(date.getTime())) return String(isoString);
+      try {
+        return new Intl.DateTimeFormat(`id-ID`, {
+          day: `numeric`,
+          month: `short`,
+          year: `numeric`,
+          hour: `2-digit`,
+          minute: `2-digit`
+        }).format(date);
+      } catch (err) {
+        return date.toLocaleDateString();
+      }
+    }
+
+    function renderStarRow(rating) {
+      const count = Number(rating) || 0;
+      if (count < 1 || count > 5) return ``;
+      let starsHtml = ``;
+      for (let i = 1; i <= 5; i += 1) {
+        const filled = i <= count;
+        starsHtml += `<svg class="star-icon ${filled ? `` : `is-empty`}" viewBox="0 0 24 24" fill="${filled ? `currentColor` : `none`}" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+      }
+      return `<div class="star-display" aria-label="Rating ${count} dari 5 bintang">${starsHtml}<span>${count}/5</span></div>`;
+    }
+
+    function renderHeartSvg(isFav) {
+      return `<svg class="star-icon" viewBox="0 0 24 24" fill="${isFav ? `currentColor` : `none`}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
+    }
+
+    const LOCAL_STORAGE_KEY = `ruang-baca-ao3-archive-v1`;
+
+    function readLocalState() {
+      try {
+        const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return null;
+        const saved = JSON.parse(raw);
+        return saved && typeof saved === `object` && Array.isArray(saved.entries) ? saved : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    async function persistState() {
+      const snapshot = {
+        theme: appState.theme,
+        entries: appState.entries
+      };
+      let saved = false;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(snapshot);
+          saved = true;
+        } catch (err) {
+          // Continue to the browser storage fallback.
+        }
+      }
+
+      try {
+        window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(snapshot));
+        saved = true;
+      } catch (err) {
+        // Storage may be disabled by the browser or unavailable for this page.
+      }
+
+      return saved;
+    }
+
+    function applyThemeToDom(theme) {
+      const normalized = theme === `light` ? `light` : `dark`;
+      appState.theme = normalized;
+      document.documentElement.setAttribute(`data-theme`, normalized);
+
+      const darkBtn = document.getElementById(`btn-theme-dark`);
+      const lightBtn = document.getElementById(`btn-theme-light`);
+      if (darkBtn) darkBtn.setAttribute(`aria-pressed`, normalized === `dark` ? `true` : `false`);
+      if (lightBtn) lightBtn.setAttribute(`aria-pressed`, normalized === `light` ? `true` : `false`);
+    }
+
+    async function setTheme(theme) {
+      applyThemeToDom(theme);
+      const saved = await persistState();
+      if (!saved) showToast(`Penyimpanan browser tidak tersedia; perubahan hanya sementara.`);
+    }
+
+    function showToast(message) {
+      const banner = document.getElementById(`toast-banner`);
+      const textEl = document.getElementById(`toast-text`);
+      if (!banner || !textEl) return;
+
+      textEl.textContent = message;
+      banner.hidden = false;
+      refreshLucideIcons();
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        banner.hidden = true;
+      }, 3200);
+    }
+
+    function updateSummaryCounts() {
+      const totalEl = document.getElementById(`stat-total`);
+      const favEl = document.getElementById(`stat-favorites`);
+      const total = appState.entries.length;
+      const favCount = appState.entries.filter(function (item) {
+        return Boolean(item.favorite);
+      }).length;
+
+      if (totalEl) totalEl.textContent = String(total);
+      if (favEl) favEl.textContent = String(favCount);
+    }
+
+    function getFilteredEntries() {
+      const query = appState.searchQuery.trim().toLowerCase();
+      if (!query) return appState.entries;
+
+      return appState.entries.filter(function (entry) {
+        const haystack = [
+          entry.title || ``,
+          entry.pairing || ``,
+          entry.review || ``,
+          entry.link || ``
+        ].join(`\n`).toLowerCase();
+        return haystack.includes(query);
+      });
+    }
+
+    function renderArchive() {
+      updateSummaryCounts();
+      const container = document.getElementById(`archive-container`);
+      if (!container) return;
+
+      if (appState.entries.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon-circle" aria-hidden="true">
+              <i data-lucide="book-open" width="26" height="26"></i>
+            </div>
+            <h2 class="empty-title">Belum ada fanfic di arsipmu</h2>
+            <p class="empty-desc">
+              Simpan link AO3, judul, pairing, rating, dan catatan pribadimu di sini.
+            </p>
+            <button type="button" class="btn btn-primary" onclick="openAddForm()">
+              Tambah fanfic
+            </button>
+          </div>
+        `;
+        refreshLucideIcons();
+        return;
+      }
+
+      const filtered = getFilteredEntries();
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon-circle" aria-hidden="true">
+              <i data-lucide="search-x" width="26" height="26"></i>
+            </div>
+            <h2 class="empty-title">Tidak ada fanfic yang cocok</h2>
+            <p class="empty-desc">
+              Coba kata kunci lain pada judul, pairing, catatan, atau link AO3.
+            </p>
+            <button type="button" class="btn btn-secondary" onclick="clearSearch()">
+              Hapus pencarian
+            </button>
+          </div>
+        `;
+        refreshLucideIcons();
+        return;
+      }
+
+      const cardsHtml = filtered.map(function (entry) {
+        const safeId = escapeHtml(entry.id);
+        const safeTitle = escapeHtml(entry.title);
+        const safePairing = entry.pairing ? escapeHtml(entry.pairing) : ``;
+        const safeReview = entry.review ? escapeHtml(entry.review) : ``;
+        const safeLinkText = escapeHtml(entry.link);
+        const linkIsSafe = isSafeLinkHref(entry.link);
+        const isFav = Boolean(entry.favorite);
+        const isConfirmingDelete = appState.pendingDeleteId === entry.id;
+        const ratingHtml = renderStarRow(entry.rating);
+        const addedLabel = formatIndonesianDate(entry.createdAt);
+
+        const linkElement = linkIsSafe
+          ? `<a class="fic-link-anchor js-ao3-link" href="${safeLinkText}" rel="noopener noreferrer">${safeLinkText}</a>`
+          : `<span class="fic-link-anchor">${safeLinkText}</span>`;
+
+        const ao3Button = linkIsSafe
+          ? `<a class="btn btn-primary btn-sm js-ao3-link" href="${safeLinkText}" rel="noopener noreferrer">Buka di AO3</a>`
+          : ``;
+
+        const deleteSection = isConfirmingDelete
+          ? `
+            <div class="delete-confirm-box" role="alert">
+              <p class="delete-confirm-text">Hapus “${safeTitle}” dari arsip?</p>
+              <div class="delete-confirm-actions">
+                <button type="button" class="btn btn-danger btn-sm" onclick="confirmDelete('${safeId}')">Ya, hapus</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="cancelDelete()">Batal</button>
+              </div>
+            </div>
+          `
+          : ``;
+
+        return `
+          <article class="fic-card">
+            <div class="card-top">
+              <div class="card-title-block">
+                <h2 class="card-title">${safeTitle}</h2>
+                <span class="card-date">Ditambahkan ${escapeHtml(addedLabel)}</span>
+              </div>
+              <button
+                type="button"
+                class="fav-toggle-btn"
+                aria-pressed="${isFav ? `true` : `false`}"
+                aria-label="${isFav ? `Hapus dari favorit` : `Tandai sebagai favorit`}"
+                onclick="toggleEntryFavorite('${safeId}')"
+              >
+                ${renderHeartSvg(isFav)}${isFav ? `<span>Favorit</span>` : ``}
+              </button>
+            </div>
+
+            ${(safePairing || ratingHtml) ? `
+              <div class="card-meta-badges">
+                ${safePairing ? `<span class="pairing-pill">${safePairing}</span>` : ``}
+                ${ratingHtml}
+              </div>
+            ` : ``}
+
+            ${safeReview ? `<p class="card-review-excerpt">${safeReview}</p>` : ``}
+
+            <div class="fic-link-box">
+              <span class="fic-link-caption">Link AO3</span>
+              ${linkElement}
+            </div>
+
+            ${deleteSection}
+
+            <div class="card-actions">
+              ${ao3Button}
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openDetail('${safeId}')">Detail</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="openEditForm('${safeId}')">Edit</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="requestDelete('${safeId}')">Hapus</button>
+            </div>
+          </article>
+        `;
+      }).join(``);
+
+      container.innerHTML = `<div class="card-grid">${cardsHtml}</div>`;
+      wireExternalLinkTargets(container);
+      refreshLucideIcons();
+    }
+
+    function handleSearchInput(value) {
+      appState.searchQuery = value || ``;
+      const clearBtn = document.getElementById(`btn-clear-search`);
+      if (clearBtn) {
+        clearBtn.hidden = appState.searchQuery.length === 0;
+      }
+      renderArchive();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById(`search-input`);
+      const clearBtn = document.getElementById(`btn-clear-search`);
+      if (input) {
+        input.value = ``;
+        input.focus();
+      }
+      if (clearBtn) clearBtn.hidden = true;
+      appState.searchQuery = ``;
+      renderArchive();
+    }
+
+    async function toggleEntryFavorite(id) {
+      const entry = appState.entries.find(function (item) {
+        return item.id === id;
+      });
+      if (!entry) return;
+      entry.favorite = !entry.favorite;
+      const saved = await persistState();
+      renderArchive();
+      if (!saved) showToast(`Penyimpanan browser tidak tersedia; perubahan hanya sementara.`);
+      if (appState.detailId === id) {
+        renderDetailPanel(entry);
+      }
+    }
+
+    function requestDelete(id) {
+      appState.pendingDeleteId = id;
+      renderArchive();
+    }
+
+    function cancelDelete() {
+      appState.pendingDeleteId = null;
+      renderArchive();
+    }
+
+    async function confirmDelete(id) {
+      appState.entries = appState.entries.filter(function (item) {
+        return item.id !== id;
+      });
+      appState.pendingDeleteId = null;
+      if (appState.detailId === id) {
+        closeDetail();
+      }
+      const saved = await persistState();
+      renderArchive();
+      showToast(saved ? `Fanfic dihapus dari arsip` : `Penyimpanan browser tidak tersedia; perubahan hanya sementara.`);
+    }
+
+    function findDuplicateByLink(rawLink, excludeId) {
+      const candidate = String(rawLink || ``).trim();
+      if (!candidate) return null;
+      return appState.entries.find(function (item) {
+        if (excludeId && item.id === excludeId) return false;
+        return String(item.link || ``).trim() === candidate;
+      }) || null;
+    }
+
+    function updateDuplicateNotice(dupEntry) {
+      const notice = document.getElementById(`duplicate-notice`);
+      const textEl = document.getElementById(`duplicate-notice-text`);
+      if (!notice || !textEl) return;
+
+      if (dupEntry) {
+        appState.duplicateEntryId = dupEntry.id;
+        textEl.textContent = `Link ini sudah ada di arsipmu (“${dupEntry.title}”).`;
+        notice.hidden = false;
+      } else {
+        appState.duplicateEntryId = null;
+        textEl.textContent = ``;
+        notice.hidden = true;
+      }
+    }
+
+    function handleLinkInputChange() {
+      clearFieldError(`link`);
+      const linkInput = document.getElementById(`field-link`);
+      if (!linkInput) return;
+      const dup = findDuplicateByLink(linkInput.value, appState.editingId);
+      updateDuplicateNotice(dup);
+    }
+
+    function openDuplicateEntry() {
+      const targetId = appState.duplicateEntryId;
+      if (!targetId) return;
+      closeForm();
+      openDetail(targetId);
+    }
+
+    function clearFieldError(fieldName) {
+      const input = document.getElementById(`field-${fieldName}`);
+      const errEl = document.getElementById(`error-${fieldName}`);
+      if (input) input.classList.remove(`has-error`);
+      if (errEl) {
+        errEl.textContent = ``;
+        errEl.hidden = true;
+      }
+    }
+
+    function showFieldError(fieldName, message) {
+      const input = document.getElementById(`field-${fieldName}`);
+      const errEl = document.getElementById(`error-${fieldName}`);
+      if (input) input.classList.add(`has-error`);
+      if (errEl) {
+        errEl.textContent = message;
+        errEl.hidden = false;
+      }
+    }
+
+    function setFormRating(stars) {
+      const next = (appState.formRating === stars && stars > 0) ? 0 : stars;
+      appState.formRating = next;
+
+      const btns = document.querySelectorAll(`.star-pick-btn`);
+      btns.forEach(function (btn) {
+        const val = Number(btn.getAttribute(`data-star`));
+        const selected = val <= next && next > 0;
+        btn.classList.toggle(`is-selected`, selected);
+        btn.setAttribute(`aria-pressed`, val === next && next > 0 ? `true` : `false`);
+      });
+
+      const caption = document.getElementById(`form-rating-caption`);
+      const clearBtn = document.getElementById(`btn-clear-rating`);
+      if (caption) {
+        caption.textContent = next > 0 ? `${next} dari 5 bintang` : `Belum diberi rating`;
+      }
+      if (clearBtn) {
+        clearBtn.hidden = next === 0;
+      }
+    }
+
+    function updateFormFavoriteUi() {
+      const btn = document.getElementById(`btn-form-favorite`);
+      if (!btn) return;
+      const isFav = Boolean(appState.formFavorite);
+      btn.setAttribute(`aria-pressed`, isFav ? `true` : `false`);
+      btn.innerHTML = `${renderHeartSvg(isFav)}<span id="form-favorite-label">${isFav ? `Aktif (Favorit)` : `Tidak aktif`}</span>`;
+    }
+
+    function toggleFormFavorite() {
+      appState.formFavorite = !appState.formFavorite;
+      updateFormFavoriteUi();
+    }
+
+    function resetFormUi() {
+      const form = document.getElementById(`fic-form`);
+      if (form) form.reset();
+      clearFieldError(`link`);
+      clearFieldError(`title`);
+      updateDuplicateNotice(null);
+      appState.formRating = 0;
+      setFormRating(0);
+      appState.formFavorite = false;
+      updateFormFavoriteUi();
+    }
+
+    function openAddForm() {
+      appState.editingId = null;
+      resetFormUi();
+
+      const modalTitle = document.getElementById(`form-modal-title`);
+      if (modalTitle) modalTitle.textContent = `Tambah fanfic`;
+
+      const backdrop = document.getElementById(`form-backdrop`);
+      if (backdrop) backdrop.hidden = false;
+
+      const linkInput = document.getElementById(`field-link`);
+      if (linkInput) linkInput.focus();
+      refreshLucideIcons();
+    }
+
+    function openEditForm(id) {
+      const entry = appState.entries.find(function (item) {
+        return item.id === id;
+      });
+      if (!entry) return;
+
+      if (appState.detailId) {
+        closeDetail();
+      }
+
+      appState.editingId = id;
+      resetFormUi();
+
+      const modalTitle = document.getElementById(`form-modal-title`);
+      const linkInput = document.getElementById(`field-link`);
+      const titleInput = document.getElementById(`field-title`);
+      const pairingInput = document.getElementById(`field-pairing`);
+      const reviewInput = document.getElementById(`field-review`);
+
+      if (modalTitle) modalTitle.textContent = `Edit fanfic`;
+      if (linkInput) linkInput.value = entry.link || ``;
+      if (titleInput) titleInput.value = entry.title || ``;
+      if (pairingInput) pairingInput.value = entry.pairing || ``;
+      if (reviewInput) reviewInput.value = entry.review || ``;
+
+      appState.formRating = 0;
+      if (entry.rating > 0) {
+        setFormRating(Number(entry.rating));
+      } else {
+        setFormRating(0);
+      }
+
+      appState.formFavorite = Boolean(entry.favorite);
+      updateFormFavoriteUi();
+
+      const backdrop = document.getElementById(`form-backdrop`);
+      if (backdrop) backdrop.hidden = false;
+      if (titleInput) titleInput.focus();
+      refreshLucideIcons();
+    }
+
+    function closeForm() {
+      const backdrop = document.getElementById(`form-backdrop`);
+      if (backdrop) backdrop.hidden = true;
+      appState.editingId = null;
+      appState.duplicateEntryId = null;
+    }
+
+    async function handleFormSubmit(event) {
+      event.preventDefault();
+
+      const linkInput = document.getElementById(`field-link`);
+      const titleInput = document.getElementById(`field-title`);
+      const pairingInput = document.getElementById(`field-pairing`);
+      const reviewInput = document.getElementById(`field-review`);
+
+      const rawLink = linkInput ? linkInput.value : ``;
+      const rawTitle = titleInput ? titleInput.value : ``;
+      const rawPairing = pairingInput ? pairingInput.value.trim() : ``;
+      const rawReview = reviewInput ? reviewInput.value.trim() : ``;
+
+      let hasError = false;
+      clearFieldError(`link`);
+      clearFieldError(`title`);
+
+      if (!rawLink.trim()) {
+        showFieldError(`link`, `Kolom Link AO3 wajib diisi.`);
+        hasError = true;
+      } else if (!isSafeLinkHref(rawLink)) {
+        showFieldError(`link`, `Gunakan tautan web yang valid (misalnya dimulai dengan https://).`);
+        hasError = true;
+      }
+
+      if (!rawTitle.trim()) {
+        showFieldError(`title`, `Kolom Judul fanfic wajib diisi.`);
+        hasError = true;
+      }
+
+      if (hasError) {
+        return;
+      }
+
+      const duplicate = findDuplicateByLink(rawLink, appState.editingId);
+      if (duplicate) {
+        showFieldError(`link`, `Link AO3 ini sudah tersimpan di arsipmu.`);
+        updateDuplicateNotice(duplicate);
+        return;
+      }
+
+      if (appState.editingId) {
+        const idx = appState.entries.findIndex(function (item) {
+          return item.id === appState.editingId;
+        });
+        if (idx !== -1) {
+          const existing = appState.entries[idx];
+          appState.entries[idx] = {
+            id: existing.id,
+            link: rawLink,
+            title: rawTitle.trim(),
+            pairing: rawPairing,
+            review: rawReview,
+            rating: appState.formRating,
+            favorite: Boolean(appState.formFavorite),
+            createdAt: existing.createdAt
+          };
+        }
+      } else {
+        appState.entries.unshift({
+          id: generateId(),
+          link: rawLink,
+          title: rawTitle.trim(),
+          pairing: rawPairing,
+          review: rawReview,
+          rating: appState.formRating,
+          favorite: Boolean(appState.formFavorite),
+          createdAt: new Date().toISOString()
+        });
+      }
+
+      closeForm();
+      const saved = await persistState();
+      renderArchive();
+      showToast(saved ? `Fanfic berhasil disimpan` : `Penyimpanan browser tidak tersedia; perubahan hanya sementara.`);
+    }
+
+    function openDetail(id) {
+      const entry = appState.entries.find(function (item) {
+        return item.id === id;
+      });
+      if (!entry) return;
+
+      appState.detailId = id;
+      appState.detailConfirmDelete = false;
+      renderDetailPanel(entry);
+
+      const backdrop = document.getElementById(`detail-backdrop`);
+      if (backdrop) backdrop.hidden = false;
+      refreshLucideIcons();
+    }
+
+    function renderDetailPanel(entry) {
+      const content = document.getElementById(`detail-content`);
+      const titleEl = document.getElementById(`detail-modal-title`);
+      if (!content) return;
+
+      const safeId = escapeHtml(entry.id);
+      const safeTitle = escapeHtml(entry.title);
+      const safeLinkText = escapeHtml(entry.link);
+      const linkIsSafe = isSafeLinkHref(entry.link);
+      const safePairing = entry.pairing ? escapeHtml(entry.pairing) : `Tidak diisi`;
+      const ratingHtml = entry.rating > 0
+        ? renderStarRow(entry.rating)
+        : `<p class="detail-value">Belum diberi rating</p>`;
+      const reviewHtml = entry.review
+        ? `<p class="detail-review-text">${escapeHtml(entry.review)}</p>`
+        : `<p class="detail-value">Belum ada review atau catatan pribadi.</p>`;
+      const addedDate = formatIndonesianDate(entry.createdAt);
+      const isFav = Boolean(entry.favorite);
+
+      if (titleEl) titleEl.textContent = entry.title;
+
+      const linkAnchor = linkIsSafe
+        ? `<a class="fic-link-anchor js-ao3-link" href="${safeLinkText}" rel="noopener noreferrer">${safeLinkText}</a>`
+        : `<span class="fic-link-anchor">${safeLinkText}</span>`;
+
+      const ao3Btn = linkIsSafe
+        ? `<a class="btn btn-primary btn-sm js-ao3-link" href="${safeLinkText}" rel="noopener noreferrer">Buka di AO3</a>`
+        : ``;
+
+      const deleteConfirmBlock = appState.detailConfirmDelete
+        ? `
+          <div class="delete-confirm-box" role="alert">
+            <p class="delete-confirm-text">Yakin ingin menghapus “${safeTitle}” dari arsip?</p>
+            <div class="delete-confirm-actions">
+              <button type="button" class="btn btn-danger btn-sm" onclick="confirmDelete('${safeId}')">Ya, hapus</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="cancelDetailDelete()">Batal</button>
+            </div>
+          </div>
+        `
+        : ``;
+
+      content.innerHTML = `
+        <div class="detail-row">
+          <span class="detail-label">Link AO3</span>
+          <div class="fic-link-box">
+            ${linkAnchor}
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label">Pairing / Relationship</span>
+          <p class="detail-value">${safePairing}</p>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label">Rating Pribadi</span>
+          ${ratingHtml}
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label">Status Favorit</span>
+          <div>
+            <button
+              type="button"
+              class="fav-toggle-btn"
+              aria-pressed="${isFav ? `true` : `false`}"
+              onclick="toggleEntryFavorite('${safeId}')"
+            >
+              ${renderHeartSvg(isFav)}
+              <span>${isFav ? `Favorit` : `Bukan favorit`}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label">Review / Catatan Pribadi</span>
+          ${reviewHtml}
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label">Tanggal Ditambahkan</span>
+          <p class="detail-value">${escapeHtml(addedDate)}</p>
+        </div>
+
+        ${deleteConfirmBlock}
+
+        <div class="detail-actions">
+          ${ao3Btn}
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openEditForm('${safeId}')">Edit</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="requestDetailDelete()">Hapus</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="closeDetail()">Tutup</button>
+        </div>
+      `;
+      wireExternalLinkTargets(content);
+    }
+
+    function requestDetailDelete() {
+      const entry = appState.entries.find(function (item) {
+        return item.id === appState.detailId;
+      });
+      if (!entry) return;
+      appState.detailConfirmDelete = true;
+      renderDetailPanel(entry);
+    }
+
+    function cancelDetailDelete() {
+      const entry = appState.entries.find(function (item) {
+        return item.id === appState.detailId;
+      });
+      if (!entry) return;
+      appState.detailConfirmDelete = false;
+      renderDetailPanel(entry);
+    }
+
+    function closeDetail() {
+      const backdrop = document.getElementById(`detail-backdrop`);
+      if (backdrop) backdrop.hidden = true;
+      appState.detailId = null;
+      appState.detailConfirmDelete = false;
+    }
+
+    function handleBackdropClick(event, kind) {
+      if (event.target !== event.currentTarget) return;
+      if (kind === `form`) closeForm();
+      if (kind === `detail`) closeDetail();
+    }
+
+    function csvCell(value) {
+      const text = String(value == null ? `` : value);
+      return `"${text.replace(/"/g, `""`)}"`;
+    }
+
+    function exportArchive(format) {
+      const feedbackEl = document.getElementById(`export-feedback`);
+      if (appState.entries.length === 0) {
+        if (feedbackEl) {
+          feedbackEl.textContent = `Belum ada fanfic untuk diunduh.`;
+          feedbackEl.hidden = false;
+        }
+        return;
+      }
+
+      let content = ``;
+      let contentType = `text/plain`;
+      let filename = `ruang-baca-arsip.json`;
+
+      if (format === `csv`) {
+        const headers = [
+          `Link AO3`,
+          `Judul`,
+          `Pairing`,
+          `Review/Catatan`,
+          `Rating`,
+          `Favorit`,
+          `Tanggal Ditambahkan`
+        ];
+        const rows = appState.entries.map(function (entry) {
+          return [
+            csvCell(entry.link),
+            csvCell(entry.title),
+            csvCell(entry.pairing || ``),
+            csvCell(entry.review || ``),
+            csvCell(entry.rating > 0 ? entry.rating : ``),
+            csvCell(entry.favorite ? `Ya` : `Tidak`),
+            csvCell(entry.createdAt || ``)
+          ].join(`,`);
+        });
+        content = `\uFEFF` + [headers.map(csvCell).join(`,`), ...rows].join(`\n`);
+        contentType = `text/csv`;
+        filename = `ruang-baca-arsip.csv`;
+      } else {
+        content = JSON.stringify(appState.entries, null, 2);
+        contentType = `text/plain`;
+        filename = `ruang-baca-arsip.json`;
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: contentType,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      } else {
+        const blob = new Blob([content], { type: `${contentType};charset=utf-8` });
+        const blobUrl = URL.createObjectURL(blob);
+        const tempLink = document.createElement(`a`);
+        tempLink.href = blobUrl;
+        tempLink.download = filename;
+        document.body.appendChild(tempLink);
+        tempLink.click();
+        document.body.removeChild(tempLink);
+        URL.revokeObjectURL(blobUrl);
+      }
+
+      if (feedbackEl) {
+        feedbackEl.textContent = `Cadangan ${format.toUpperCase()} siap diunduh.`;
+        feedbackEl.hidden = false;
+      }
+    }
+
+    document.addEventListener(`keydown`, function (event) {
+      if (event.key === `Escape`) {
+        const formBackdrop = document.getElementById(`form-backdrop`);
+        const detailBackdrop = document.getElementById(`detail-backdrop`);
+        if (formBackdrop && !formBackdrop.hidden) closeForm();
+        if (detailBackdrop && !detailBackdrop.hidden) closeDetail();
+      }
+    });
+
+    async function initApp() {
+      applyThemeToDom(`dark`);
+      let saved = null;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          saved = await window.notebookAppApi.getAppState();
+        } catch (err) {
+          saved = null;
+        }
+      }
+
+      const localSaved = readLocalState();
+      if (!saved || typeof saved !== `object` || !Array.isArray(saved.entries) ||
+          (saved.entries.length === 0 && localSaved && localSaved.entries.length > 0)) {
+        saved = localSaved;
+      }
+
+      if (saved && typeof saved === `object`) {
+        if (saved.theme === `light` || saved.theme === `dark`) {
+          applyThemeToDom(saved.theme);
+        }
+        if (Array.isArray(saved.entries)) {
+          appState.entries = saved.entries.map(function (item) {
+            item = item && typeof item === `object` ? item : {};
+            return {
+              id: item.id || generateId(),
+              link: String(item.link || ``),
+              title: String(item.title || ``),
+              pairing: String(item.pairing || ``),
+              review: String(item.review || ``),
+              rating: Number(item.rating) >= 1 && Number(item.rating) <= 5 ? Number(item.rating) : 0,
+              favorite: Boolean(item.favorite),
+              createdAt: item.createdAt || new Date().toISOString()
+            };
+          });
+        }
+      }
+
+      renderArchive();
+      refreshLucideIcons();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
