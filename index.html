@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
   <style>
     :root,
@@ -149,6 +150,123 @@
       min-height: 100vh;
       transition: background-color var(--dur-short) var(--ease-in-out),
                   color var(--dur-short) var(--ease-in-out);
+    }
+
+    body:not([data-authenticated="true"]) .page-grid {
+      display: none;
+    }
+
+    .auth-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: var(--space-lg);
+      background:
+        radial-gradient(ellipse at 15% 10%, var(--primary-container), transparent 45%),
+        var(--background);
+    }
+
+    .auth-screen[hidden] {
+      display: none;
+    }
+
+    .auth-card {
+      width: min(100%, 440px);
+      padding: clamp(1.5rem, 5vw, 2.5rem);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-arch);
+      background: var(--surface-container-low);
+      box-shadow: var(--soft-shadow-raised);
+    }
+
+    .auth-kicker {
+      margin: 0 0 var(--space-xs);
+      color: var(--secondary);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .auth-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: clamp(2rem, 8vw, 2.7rem);
+      line-height: 1.05;
+    }
+
+    .auth-copy {
+      margin: var(--space-sm) 0 var(--space-lg);
+      color: var(--on-surface-variant);
+    }
+
+    .auth-form {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .auth-field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .auth-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .auth-submit {
+      width: 100%;
+      margin-top: var(--space-xs);
+    }
+
+    .auth-message {
+      min-height: 1.5em;
+      margin: var(--space-sm) 0 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+    .auth-message[data-kind="error"] {
+      color: var(--error);
+    }
+
+    .auth-message[data-kind="success"] {
+      color: var(--positive);
+    }
+
+    .account-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      max-width: min(100%, 280px);
+      padding: 0.35rem 0.65rem;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-size: 0.8rem;
+    }
+
+    .account-email {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .account-signout {
+      min-height: 34px;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      cursor: pointer;
     }
 
     header {
@@ -1179,6 +1297,26 @@
   </style>
 </head>
 <body>
+  <main id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
+    <section class="auth-card">
+      <p class="auth-kicker">Arsip pribadi</p>
+      <h1 id="auth-title" class="auth-title">Ruang <em>Baca</em></h1>
+      <p class="auth-copy">Masuk untuk membuka arsip fanfic pribadimu.</p>
+      <form id="auth-form" class="auth-form" onsubmit="handleAuthSubmit(event)">
+        <label class="auth-field field-label" for="auth-email">
+          Email
+          <input id="auth-email" class="auth-input" type="email" autocomplete="username" required>
+        </label>
+        <label class="auth-field field-label" for="auth-password">
+          Password
+          <input id="auth-password" class="auth-input" type="password" autocomplete="current-password" required>
+        </label>
+        <button id="auth-submit" class="btn btn-primary auth-submit" type="submit">Masuk</button>
+      </form>
+      <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
   <div class="page-grid">
     <!-- Header -->
     <header class="site-header">
@@ -1203,6 +1341,10 @@
         <button type="button" id="btn-add-top" class="btn btn-primary" onclick="openAddForm()">
           <span>+ Tambah fanfic</span>
         </button>
+        <div class="account-chip" aria-label="Akun yang sedang masuk">
+          <span id="account-email" class="account-email"></span>
+          <button type="button" class="account-signout" onclick="signOut()">Keluar</button>
+        </div>
       </div>
     </header>
 
@@ -1262,6 +1404,10 @@
           Unduh seluruh daftar fanfic dan catatan pribadimu sebagai salinan cadangan ke perangkatmu.
         </p>
         <div class="export-actions">
+          <button type="button" id="btn-import-json" class="btn btn-secondary btn-sm" onclick="document.getElementById('import-file').click()">
+            <i data-lucide="upload" aria-hidden="true" width="16" height="16"></i>
+            <span>Impor JSON</span>
+          </button>
           <button type="button" id="btn-export-json" class="btn btn-secondary btn-sm" onclick="exportArchive('json')">
             <i data-lucide="download" aria-hidden="true" width="16" height="16"></i>
             <span>Unduh JSON</span>
@@ -1271,6 +1417,7 @@
             <span>Unduh CSV</span>
           </button>
         </div>
+        <input id="import-file" type="file" accept="application/json,.json" hidden onchange="importArchive(event)">
         <p id="export-feedback" class="export-feedback" hidden></p>
       </section>
 
@@ -1280,7 +1427,7 @@
           <strong>Ruang Baca</strong> menyimpan hanya tautan AO3 dan data yang kamu tulis sendiri—tanpa mengambil metadata otomatis dari AO3 dan tanpa menyimpan teks isi cerita.
         </p>
         <p class="footer-text">
-          Penyimpanan data dan pilihan tema menggunakan penyimpanan aplikasi pada ruang kerja ini (atau tersimpan di sesi perangkat ini saja jika dibuka sebagai file lokal/statis tanpa backend). Data tidak otomatis tersinkron ke perangkat lain, dan pengguna lain pada situs yang dibagikan hanya melihat masukan mereka masing-masing.
+          Arsip fanfic tersimpan di Supabase dan dapat dibuka setelah login di perangkat lain. Tema tampilan disimpan pada browser yang sedang digunakan.
         </p>
       </section>
     </footer>
@@ -1426,6 +1573,7 @@
     const appState = {
       theme: `dark`,
       entries: [],
+      user: null,
       searchQuery: ``,
       editingId: null,
       detailId: null,
@@ -1435,6 +1583,12 @@
       formFavorite: false,
       duplicateEntryId: null
     };
+
+    const SUPABASE_URL = `https://zxordtkqirgjdgmgonan.supabase.co`;
+    const SUPABASE_PUBLISHABLE_KEY = `sb_publishable_G7AW7l1u6PmmdJnIHFYBYA_t2UJrN8B`;
+    const supabaseClient = window.supabase && window.supabase.createClient
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
 
     let toastTimer = null;
 
@@ -1547,6 +1701,202 @@
       }
 
       return saved;
+    }
+
+    function setAuthMessage(message, kind) {
+      const messageEl = document.getElementById(`auth-message`);
+      if (!messageEl) return;
+      messageEl.textContent = message || ``;
+      if (kind) messageEl.dataset.kind = kind;
+      else delete messageEl.dataset.kind;
+    }
+
+    function setAuthBusy(isBusy) {
+      const button = document.getElementById(`auth-submit`);
+      const email = document.getElementById(`auth-email`);
+      const password = document.getElementById(`auth-password`);
+      if (button) {
+        button.disabled = Boolean(isBusy);
+        button.textContent = isBusy ? `Sedang masuk…` : `Masuk`;
+      }
+      if (email) email.disabled = Boolean(isBusy);
+      if (password) password.disabled = Boolean(isBusy);
+    }
+
+    function mapDatabaseEntry(row) {
+      return {
+        id: String(row.id),
+        link: String(row.link || ``),
+        title: String(row.title || ``),
+        pairing: String(row.pairing || ``),
+        review: String(row.review || ``),
+        rating: Number(row.rating) >= 1 && Number(row.rating) <= 5 ? Number(row.rating) : 0,
+        favorite: Boolean(row.favorite),
+        createdAt: row.created_at || new Date().toISOString()
+      };
+    }
+
+    function mapEntryForDatabase(entry) {
+      return {
+        link: String(entry.link || ``).trim(),
+        title: String(entry.title || ``).trim(),
+        pairing: String(entry.pairing || ``),
+        review: String(entry.review || ``),
+        rating: Number(entry.rating) >= 1 && Number(entry.rating) <= 5 ? Number(entry.rating) : null,
+        favorite: Boolean(entry.favorite),
+        created_at: entry.createdAt || new Date().toISOString()
+      };
+    }
+
+    function getMigrationMarker(userId) {
+      return `ruang-baca-supabase-migrated-v1-${userId}`;
+    }
+
+    async function loadCloudArchive(user) {
+      const result = await supabaseClient
+        .from(`fanfics`)
+        .select(`id, link, title, pairing, review, rating, favorite, created_at`)
+        .order(`created_at`, { ascending: false });
+
+      if (result.error) throw result.error;
+      let rows = result.data || [];
+      let migratedCount = 0;
+      const marker = getMigrationMarker(user.id);
+      let hasMigrated = false;
+      try {
+        hasMigrated = window.localStorage.getItem(marker) === `true`;
+      } catch (err) {
+        hasMigrated = false;
+      }
+
+      if (!hasMigrated) {
+        const localSaved = readLocalState();
+        const localEntries = localSaved && Array.isArray(localSaved.entries)
+          ? localSaved.entries.filter(function (item) {
+              return item && String(item.link || ``).trim() && String(item.title || ``).trim();
+            })
+          : [];
+        const knownLinks = new Set(rows.map(function (row) {
+          return String(row.link || ``).trim().toLowerCase();
+        }));
+        const localEntriesToMigrate = localEntries.filter(function (item) {
+          return !knownLinks.has(String(item.link || ``).trim().toLowerCase());
+        });
+
+        if (localEntriesToMigrate.length > 0) {
+          const migration = await supabaseClient
+            .from(`fanfics`)
+            .insert(localEntriesToMigrate.map(mapEntryForDatabase))
+            .select(`id, link, title, pairing, review, rating, favorite, created_at`);
+          if (migration.error) throw migration.error;
+          const migratedRows = migration.data || [];
+          rows = rows.concat(migratedRows);
+          migratedCount = migratedRows.length;
+        }
+      }
+
+      try {
+        window.localStorage.setItem(marker, `true`);
+      } catch (err) {
+        // The cloud remains the source of truth if local storage is unavailable.
+      }
+
+      appState.entries = rows.map(mapDatabaseEntry).sort(function (first, second) {
+        return new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime();
+      });
+      await persistState();
+      return migratedCount;
+    }
+
+    async function openAuthenticatedApp(user) {
+      if (!user) return false;
+      try {
+        appState.user = user;
+        const migratedCount = await loadCloudArchive(user);
+        const authScreen = document.getElementById(`auth-screen`);
+        const accountEmail = document.getElementById(`account-email`);
+        if (authScreen) authScreen.hidden = true;
+        if (accountEmail) accountEmail.textContent = user.email || `Akun pribadi`;
+        document.body.setAttribute(`data-authenticated`, `true`);
+        renderArchive();
+        refreshLucideIcons();
+        if (migratedCount > 0) {
+          showToast(`${migratedCount} arsip lama berhasil disalin ke penyimpanan cloud.`);
+        }
+        return true;
+      } catch (error) {
+        appState.user = null;
+        appState.entries = [];
+        try {
+          await supabaseClient.auth.signOut();
+        } catch (signOutError) {
+          // Keep the login screen visible even if the network is unavailable.
+        }
+        document.body.removeAttribute(`data-authenticated`);
+        const authScreen = document.getElementById(`auth-screen`);
+        if (authScreen) authScreen.hidden = false;
+        setAuthMessage(`Tidak dapat memuat arsip dari Supabase. Periksa koneksi dan aturan tabel, lalu coba masuk lagi.`, `error`);
+        return false;
+      }
+    }
+
+    async function handleAuthSubmit(event) {
+      event.preventDefault();
+      if (!supabaseClient) {
+        setAuthMessage(`Koneksi Supabase belum tersedia. Muat ulang situs atau coba lagi nanti.`, `error`);
+        return;
+      }
+
+      const email = document.getElementById(`auth-email`);
+      const password = document.getElementById(`auth-password`);
+      const emailValue = email ? email.value.trim() : ``;
+      const passwordValue = password ? password.value : ``;
+      setAuthMessage(``);
+      setAuthBusy(true);
+
+      let data;
+      let error;
+      try {
+        const result = await supabaseClient.auth.signInWithPassword({
+          email: emailValue,
+          password: passwordValue
+        });
+        data = result.data;
+        error = result.error;
+      } catch (requestError) {
+        setAuthMessage(`Koneksi belum berhasil. Periksa internet lalu coba lagi.`, `error`);
+        setAuthBusy(false);
+        return;
+      }
+
+      if (error) {
+        setAuthMessage(`Email atau password belum cocok. Pastikan akun sudah dikonfirmasi, lalu coba lagi.`, `error`);
+        setAuthBusy(false);
+        return;
+      }
+
+      const opened = await openAuthenticatedApp(data.user);
+      if (!opened) {
+        await supabaseClient.auth.signOut();
+      }
+      setAuthBusy(false);
+    }
+
+    async function signOut() {
+      if (!supabaseClient) return;
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) showToast(`Belum berhasil keluar. Coba lagi.`);
+      else closeAuthenticatedApp();
+    }
+
+    function closeAuthenticatedApp() {
+      appState.user = null;
+      appState.entries = [];
+      const authScreen = document.getElementById(`auth-screen`);
+      if (authScreen) authScreen.hidden = false;
+      document.body.removeAttribute(`data-authenticated`);
+      setAuthMessage(``);
+      renderArchive();
     }
 
     function applyThemeToDom(theme) {
@@ -1759,10 +2109,25 @@
         return item.id === id;
       });
       if (!entry) return;
-      entry.favorite = !entry.favorite;
-      const saved = await persistState();
+      const nextFavorite = !entry.favorite;
+      let error;
+      try {
+        const result = await supabaseClient
+          .from(`fanfics`)
+          .update({ favorite: nextFavorite })
+          .eq(`id`, id);
+        error = result.error;
+      } catch (requestError) {
+        showToast(`Koneksi terputus. Perubahan favorit belum tersimpan.`);
+        return;
+      }
+      if (error) {
+        showToast(`Perubahan favorit belum tersimpan. Periksa koneksi lalu coba lagi.`);
+        return;
+      }
+      entry.favorite = nextFavorite;
+      await persistState();
       renderArchive();
-      if (!saved) showToast(`Penyimpanan browser tidak tersedia; perubahan hanya sementara.`);
       if (appState.detailId === id) {
         renderDetailPanel(entry);
       }
@@ -1779,6 +2144,21 @@
     }
 
     async function confirmDelete(id) {
+      let error;
+      try {
+        const result = await supabaseClient
+          .from(`fanfics`)
+          .delete()
+          .eq(`id`, id);
+        error = result.error;
+      } catch (requestError) {
+        showToast(`Koneksi terputus. Fanfic belum terhapus.`);
+        return;
+      }
+      if (error) {
+        showToast(`Fanfic belum terhapus. Periksa koneksi lalu coba lagi.`);
+        return;
+      }
       appState.entries = appState.entries.filter(function (item) {
         return item.id !== id;
       });
@@ -1786,9 +2166,9 @@
       if (appState.detailId === id) {
         closeDetail();
       }
-      const saved = await persistState();
+      await persistState();
       renderArchive();
-      showToast(saved ? `Fanfic dihapus dari arsip` : `Penyimpanan browser tidak tersedia; perubahan hanya sementara.`);
+      showToast(`Fanfic dihapus dari arsip.`);
     }
 
     function findDuplicateByLink(rawLink, excludeId) {
@@ -2002,40 +2382,64 @@
         return;
       }
 
-      if (appState.editingId) {
-        const idx = appState.entries.findIndex(function (item) {
-          return item.id === appState.editingId;
-        });
-        if (idx !== -1) {
-          const existing = appState.entries[idx];
-          appState.entries[idx] = {
-            id: existing.id,
+      try {
+        if (appState.editingId) {
+          const idx = appState.entries.findIndex(function (item) {
+            return item.id === appState.editingId;
+          });
+          if (idx !== -1) {
+            const existing = appState.entries[idx];
+            const payload = mapEntryForDatabase({
+              link: rawLink,
+              title: rawTitle.trim(),
+              pairing: rawPairing,
+              review: rawReview,
+              rating: appState.formRating,
+              favorite: Boolean(appState.formFavorite)
+            });
+            delete payload.created_at;
+            const { data, error } = await supabaseClient
+              .from(`fanfics`)
+              .update(payload)
+              .eq(`id`, existing.id)
+              .select(`id, link, title, pairing, review, rating, favorite, created_at`)
+              .single();
+            if (error) {
+              showToast(`Perubahan belum tersimpan. Periksa koneksi lalu coba lagi.`);
+              return;
+            }
+            appState.entries[idx] = mapDatabaseEntry(data);
+          }
+        } else {
+          const payload = mapEntryForDatabase({
             link: rawLink,
             title: rawTitle.trim(),
             pairing: rawPairing,
             review: rawReview,
             rating: appState.formRating,
             favorite: Boolean(appState.formFavorite),
-            createdAt: existing.createdAt
-          };
+            createdAt: new Date().toISOString()
+          });
+          const { data, error } = await supabaseClient
+            .from(`fanfics`)
+            .insert(payload)
+            .select(`id, link, title, pairing, review, rating, favorite, created_at`)
+            .single();
+          if (error) {
+            showToast(`Fanfic belum tersimpan. Periksa koneksi lalu coba lagi.`);
+            return;
+          }
+          appState.entries.unshift(mapDatabaseEntry(data));
         }
-      } else {
-        appState.entries.unshift({
-          id: generateId(),
-          link: rawLink,
-          title: rawTitle.trim(),
-          pairing: rawPairing,
-          review: rawReview,
-          rating: appState.formRating,
-          favorite: Boolean(appState.formFavorite),
-          createdAt: new Date().toISOString()
-        });
+      } catch (requestError) {
+        showToast(`Koneksi terputus. Perubahan belum tersimpan.`);
+        return;
       }
 
       closeForm();
-      const saved = await persistState();
+      await persistState();
       renderArchive();
-      showToast(saved ? `Fanfic berhasil disimpan` : `Penyimpanan browser tidak tersedia; perubahan hanya sementara.`);
+      showToast(`Fanfic berhasil disimpan ke cloud.`);
     }
 
     function openDetail(id) {
@@ -2254,6 +2658,73 @@
       }
     }
 
+    async function importArchive(event) {
+      const input = event && event.target;
+      const file = input && input.files ? input.files[0] : null;
+      if (!file) return;
+      if (!supabaseClient || !appState.user) {
+        showToast(`Masuk terlebih dahulu untuk mengimpor arsip.`);
+        if (input) input.value = ``;
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(await file.text());
+        const sourceEntries = Array.isArray(parsed)
+          ? parsed
+          : parsed && Array.isArray(parsed.entries) ? parsed.entries : [];
+        if (sourceEntries.length === 0) {
+          showToast(`File JSON ini tidak berisi arsip fanfic.`);
+          return;
+        }
+
+        const knownLinks = new Set(appState.entries.map(function (item) {
+          return String(item.link || ``).trim().toLowerCase();
+        }));
+        const entriesToImport = sourceEntries.map(function (item) {
+          item = item && typeof item === `object` ? item : {};
+          return {
+            link: String(item.link || ``).trim(),
+            title: String(item.title || ``).trim(),
+            pairing: String(item.pairing || ``),
+            review: String(item.review || ``),
+            rating: Number(item.rating) >= 1 && Number(item.rating) <= 5 ? Number(item.rating) : 0,
+            favorite: Boolean(item.favorite),
+            createdAt: item.createdAt || item.created_at || new Date().toISOString()
+          };
+        }).filter(function (item) {
+          const linkKey = item.link.toLowerCase();
+          if (!item.title || !item.link || !isSafeLinkHref(item.link) || knownLinks.has(linkKey)) return false;
+          knownLinks.add(linkKey);
+          return true;
+        });
+
+        if (entriesToImport.length === 0) {
+          showToast(`Tidak ada arsip baru untuk diimpor. Link yang sama dilewati.`);
+          return;
+        }
+
+        const { data, error } = await supabaseClient
+          .from(`fanfics`)
+          .insert(entriesToImport.map(mapEntryForDatabase))
+          .select(`id, link, title, pairing, review, rating, favorite, created_at`);
+        if (error) {
+          showToast(`Impor gagal. Periksa koneksi lalu coba lagi.`);
+          return;
+        }
+        appState.entries = (data || []).map(mapDatabaseEntry).concat(appState.entries).sort(function (first, second) {
+          return new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime();
+        });
+        await persistState();
+        renderArchive();
+        showToast(`${(data || []).length} arsip berhasil diimpor ke cloud.`);
+      } catch (error) {
+        showToast(`File tidak dapat dibaca. Pilih cadangan JSON Ruang Baca.`);
+      } finally {
+        if (input) input.value = ``;
+      }
+    }
+
     document.addEventListener(`keydown`, function (event) {
       if (event.key === `Escape`) {
         const formBackdrop = document.getElementById(`form-backdrop`);
@@ -2265,44 +2736,39 @@
 
     async function initApp() {
       applyThemeToDom(`dark`);
-      let saved = null;
-
-      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
-        try {
-          saved = await window.notebookAppApi.getAppState();
-        } catch (err) {
-          saved = null;
-        }
-      }
-
       const localSaved = readLocalState();
-      if (!saved || typeof saved !== `object` || !Array.isArray(saved.entries) ||
-          (saved.entries.length === 0 && localSaved && localSaved.entries.length > 0)) {
-        saved = localSaved;
+      if (localSaved && (localSaved.theme === `light` || localSaved.theme === `dark`)) {
+        applyThemeToDom(localSaved.theme);
       }
 
-      if (saved && typeof saved === `object`) {
-        if (saved.theme === `light` || saved.theme === `dark`) {
-          applyThemeToDom(saved.theme);
-        }
-        if (Array.isArray(saved.entries)) {
-          appState.entries = saved.entries.map(function (item) {
-            item = item && typeof item === `object` ? item : {};
-            return {
-              id: item.id || generateId(),
-              link: String(item.link || ``),
-              title: String(item.title || ``),
-              pairing: String(item.pairing || ``),
-              review: String(item.review || ``),
-              rating: Number(item.rating) >= 1 && Number(item.rating) <= 5 ? Number(item.rating) : 0,
-              favorite: Boolean(item.favorite),
-              createdAt: item.createdAt || new Date().toISOString()
-            };
-          });
-        }
+      if (!supabaseClient) {
+        setAuthMessage(`Koneksi Supabase gagal dimuat. Muat ulang situs saat koneksi internet tersedia.`, `error`);
+        return;
       }
 
-      renderArchive();
+      supabaseClient.auth.onAuthStateChange(function (event) {
+        if (event === `SIGNED_OUT`) closeAuthenticatedApp();
+      });
+
+      let data;
+      let error;
+      try {
+        const result = await supabaseClient.auth.getSession();
+        data = result.data;
+        error = result.error;
+      } catch (requestError) {
+        setAuthMessage(`Belum bisa memeriksa sesi login. Muat ulang situs lalu coba lagi.`, `error`);
+        return;
+      }
+      if (error) {
+        setAuthMessage(`Belum bisa memeriksa sesi login. Muat ulang situs lalu coba lagi.`, `error`);
+        return;
+      }
+
+      if (data && data.session && data.session.user) {
+        await openAuthenticatedApp(data.session.user);
+      }
+
       refreshLucideIcons();
 
       if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
