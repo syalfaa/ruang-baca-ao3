@@ -1510,18 +1510,43 @@
       return `<svg class="star-icon" viewBox="0 0 24 24" fill="${isFav ? `currentColor` : `none`}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
     }
 
-    async function persistState() {
-      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) {
-        return;
-      }
+    const LOCAL_STORAGE_KEY = `ruang-baca-ao3-archive-v1`;
+
+    function readLocalState() {
       try {
-        await window.notebookAppApi.setAppState({
-          theme: appState.theme,
-          entries: appState.entries
-        });
+        const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return null;
+        const saved = JSON.parse(raw);
+        return saved && typeof saved === `object` && Array.isArray(saved.entries) ? saved : null;
       } catch (err) {
-        // Silent fallback if host storage rejects
+        return null;
       }
+    }
+
+    async function persistState() {
+      const snapshot = {
+        theme: appState.theme,
+        entries: appState.entries
+      };
+      let saved = false;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(snapshot);
+          saved = true;
+        } catch (err) {
+          // Continue to the browser storage fallback.
+        }
+      }
+
+      try {
+        window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(snapshot));
+        saved = true;
+      } catch (err) {
+        // Storage may be disabled by the browser or unavailable for this page.
+      }
+
+      return saved;
     }
 
     function applyThemeToDom(theme) {
@@ -1537,7 +1562,8 @@
 
     async function setTheme(theme) {
       applyThemeToDom(theme);
-      await persistState();
+      const saved = await persistState();
+      if (!saved) showToast(`Penyimpanan browser tidak tersedia; perubahan hanya sementara.`);
     }
 
     function showToast(message) {
@@ -1734,8 +1760,9 @@
       });
       if (!entry) return;
       entry.favorite = !entry.favorite;
-      await persistState();
+      const saved = await persistState();
       renderArchive();
+      if (!saved) showToast(`Penyimpanan browser tidak tersedia; perubahan hanya sementara.`);
       if (appState.detailId === id) {
         renderDetailPanel(entry);
       }
@@ -1759,9 +1786,9 @@
       if (appState.detailId === id) {
         closeDetail();
       }
-      await persistState();
+      const saved = await persistState();
       renderArchive();
-      showToast(`Fanfic dihapus dari arsip`);
+      showToast(saved ? `Fanfic dihapus dari arsip` : `Penyimpanan browser tidak tersedia; perubahan hanya sementara.`);
     }
 
     function findDuplicateByLink(rawLink, excludeId) {
@@ -2006,9 +2033,9 @@
       }
 
       closeForm();
-      await persistState();
+      const saved = await persistState();
       renderArchive();
-      showToast(`Fanfic berhasil disimpan`);
+      showToast(saved ? `Fanfic berhasil disimpan` : `Penyimpanan browser tidak tersedia; perubahan hanya sementara.`);
     }
 
     function openDetail(id) {
@@ -2238,31 +2265,40 @@
 
     async function initApp() {
       applyThemeToDom(`dark`);
+      let saved = null;
 
       if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
         try {
-          const saved = await window.notebookAppApi.getAppState();
-          if (saved && typeof saved === `object`) {
-            if (saved.theme === `light` || saved.theme === `dark`) {
-              applyThemeToDom(saved.theme);
-            }
-            if (Array.isArray(saved.entries)) {
-              appState.entries = saved.entries.map(function (item) {
-                return {
-                  id: item.id || generateId(),
-                  link: String(item.link || ``),
-                  title: String(item.title || ``),
-                  pairing: String(item.pairing || ``),
-                  review: String(item.review || ``),
-                  rating: Number(item.rating) >= 1 && Number(item.rating) <= 5 ? Number(item.rating) : 0,
-                  favorite: Boolean(item.favorite),
-                  createdAt: item.createdAt || new Date().toISOString()
-                };
-              });
-            }
-          }
+          saved = await window.notebookAppApi.getAppState();
         } catch (err) {
-          // Proceed with empty archive on storage read failure
+          saved = null;
+        }
+      }
+
+      const localSaved = readLocalState();
+      if (!saved || typeof saved !== `object` || !Array.isArray(saved.entries) ||
+          (saved.entries.length === 0 && localSaved && localSaved.entries.length > 0)) {
+        saved = localSaved;
+      }
+
+      if (saved && typeof saved === `object`) {
+        if (saved.theme === `light` || saved.theme === `dark`) {
+          applyThemeToDom(saved.theme);
+        }
+        if (Array.isArray(saved.entries)) {
+          appState.entries = saved.entries.map(function (item) {
+            item = item && typeof item === `object` ? item : {};
+            return {
+              id: item.id || generateId(),
+              link: String(item.link || ``),
+              title: String(item.title || ``),
+              pairing: String(item.pairing || ``),
+              review: String(item.review || ``),
+              rating: Number(item.rating) >= 1 && Number(item.rating) <= 5 ? Number(item.rating) : 0,
+              favorite: Boolean(item.favorite),
+              createdAt: item.createdAt || new Date().toISOString()
+            };
+          });
         }
       }
 
