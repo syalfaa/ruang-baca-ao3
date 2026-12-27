@@ -851,6 +851,9 @@
     .delete-confirm-box {
       display: flex;
       flex-direction: column;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
       gap: var(--space-sm);
       padding: var(--space-md);
       background-color: var(--surface-container-high);
@@ -860,6 +863,9 @@
 
     .delete-confirm-text {
       margin: 0;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: normal;
       font-size: 0.875rem;
       font-weight: 600;
       color: var(--on-surface);
@@ -1615,6 +1621,15 @@
         .replace(/'/g, `&#39;`);
     }
 
+    function getDeleteDisplayTitle(entry) {
+      const title = String(entry.title || ``).trim();
+      const link = String(entry.link || ``).trim();
+      if (!title || title === link || /^(https?:\/\/|www\.)/i.test(title)) {
+        return `fanfic ini`;
+      }
+      return title;
+    }
+
     function isSafeLinkHref(rawUrl) {
       const trimmed = String(rawUrl || ``).trim();
       if (!trimmed) return false;
@@ -2025,7 +2040,7 @@
         const deleteSection = isConfirmingDelete
           ? `
             <div class="delete-confirm-box" role="alert">
-              <p class="delete-confirm-text">Hapus “${safeTitle}” dari arsip?</p>
+              <p class="delete-confirm-text">Hapus “${escapeHtml(getDeleteDisplayTitle(entry))}” dari arsip?</p>
               <div class="delete-confirm-actions">
                 <button type="button" class="btn btn-danger btn-sm" onclick="confirmDelete('${safeId}')">Ya, hapus</button>
                 <button type="button" class="btn btn-secondary btn-sm" onclick="cancelDelete()">Batal</button>
@@ -2489,7 +2504,7 @@
       const deleteConfirmBlock = appState.detailConfirmDelete
         ? `
           <div class="delete-confirm-box" role="alert">
-            <p class="delete-confirm-text">Yakin ingin menghapus “${safeTitle}” dari arsip?</p>
+            <p class="delete-confirm-text">Yakin ingin menghapus “${escapeHtml(getDeleteDisplayTitle(entry))}” dari arsip?</p>
             <div class="delete-confirm-actions">
               <button type="button" class="btn btn-danger btn-sm" onclick="confirmDelete('${safeId}')">Ya, hapus</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="cancelDetailDelete()">Batal</button>
