@@ -796,9 +796,28 @@
     .inline-collection[hidden] { display: none; }
     .inline-collection-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
     #btn-inline-collection { align-self: flex-start; }
-    .collection-item { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-    .collection-item button { overflow-wrap: anywhere; }
-    .collection-panel[hidden], .collection-form[hidden], #collection-setup-link[hidden] { display: none; }
+    .collection-panel-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+    .collection-manage-toggle { padding-inline: var(--space-md); }
+    .collection-manager {
+      margin-top: var(--space-lg);
+      padding: var(--space-md);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+    }
+    .collection-manager h3 { margin: 0; font-size: 1rem; }
+    .collection-manage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      border-top: var(--warm-hairline);
+    }
+    .collection-manage-name { min-width: 0; overflow-wrap: anywhere; }
+    .collection-manage-row button { flex-shrink: 0; }
+    .collection-list button { max-width: 100%; overflow-wrap: anywhere; }
+    .collection-panel[hidden], .collection-form[hidden], .collection-manager[hidden], #collection-setup-link[hidden], #collection-manage-toggle[hidden] { display: none; }
 
     .star-icon {
       width: 16px;
@@ -1360,8 +1379,14 @@
         <button id="tab-all" class="btn btn-secondary" type="button" onclick="switchArchiveTab('all')" aria-pressed="true">Semua arsip</button>
         <button id="tab-collections" class="btn btn-secondary" type="button" onclick="switchArchiveTab('collections')" aria-pressed="false">Koleksi</button>
       </div>
-      <section id="collection-panel" class="collection-panel" hidden aria-label="Kelola koleksi">
-        <h2>Koleksi</h2>
+      <section id="collection-panel" class="collection-panel" hidden aria-label="Koleksi">
+        <div class="collection-panel-heading">
+          <h2>Koleksi</h2>
+          <button id="collection-manage-toggle" type="button" class="btn btn-ghost btn-sm collection-manage-toggle" onclick="toggleCollectionManager()" aria-expanded="false" aria-controls="collection-manager">
+            <i data-lucide="settings-2" width="16" height="16" aria-hidden="true"></i>
+            <span>Kelola koleksi</span>
+          </button>
+        </div>
         <p class="collection-hint">Buat rak sesuai selera, misalnya Romance atau Angst. Pilih koleksi untuk melihat isinya.</p>
         <p id="collection-setup" class="collection-hint" hidden></p>
         <a id="collection-setup-link" class="fic-link-anchor" href="https://github.com/syalfaa/ruang-baca-ao3/blob/main/supabase/collections.sql" target="_blank" rel="noopener noreferrer" hidden>Buka SQL koleksi di GitHub</a>
@@ -1373,6 +1398,11 @@
           </div>
         </form>
         <div id="collection-list" class="collection-list"></div>
+        <section id="collection-manager" class="collection-manager" hidden aria-label="Pengelolaan koleksi">
+          <h3>Kelola koleksi</h3>
+          <p class="collection-hint">Hapus koleksi di sini. Fanfic di dalamnya tetap tersimpan di Semua arsip.</p>
+          <div id="collection-manage-list"></div>
+        </section>
       </section>
       <div id="archive-heading" class="ornament-rule" aria-hidden="true">◆ Semua arsip ◆</div>
       <div id="archive-container"></div>
@@ -1559,6 +1589,7 @@
       collectionError: '',
       activeTab: 'all',
       selectedCollectionId: '',
+      managingCollections: false,
       formFavorite: false,
       duplicateEntryId: null
     };
@@ -1845,8 +1876,14 @@
 
     function switchArchiveTab(tab) {
       appState.activeTab = tab === 'collections' ? 'collections' : 'all';
+      appState.managingCollections = false;
       appState.pendingDeleteId = null;
       renderArchive();
+    }
+
+    function toggleCollectionManager() {
+      appState.managingCollections = !appState.managingCollections;
+      renderCollectionUi();
     }
 
     function renderCollectionUi() {
@@ -1864,11 +1901,20 @@
       list.innerHTML = appState.collections.map(item => {
         const id = escapeHtml(item.id);
         const count = appState.entries.filter(entry => entry.collectionId === item.id).length;
-        return `<div class="collection-item">
-          <button type="button" class="btn btn-secondary btn-sm" aria-pressed="${item.id === appState.selectedCollectionId}" onclick="selectCollection('${id}')">${escapeHtml(item.name)} (${count})</button>
-          <button type="button" class="btn btn-ghost btn-sm" aria-label="Hapus koleksi ${escapeHtml(item.name)}" onclick="deleteCollection('${id}')">Hapus</button>
-        </div>`;
+        return `<button type="button" class="btn btn-secondary btn-sm" aria-pressed="${item.id === appState.selectedCollectionId}" onclick="selectCollection('${id}')">${escapeHtml(item.name)} (${count})</button>`;
       }).join('') || (appState.collectionsReady ? '<p class="collection-hint">Belum ada koleksi.</p>' : '');
+      const manageToggle = document.getElementById('collection-manage-toggle');
+      manageToggle.hidden = !appState.collectionsReady;
+      manageToggle.setAttribute('aria-expanded', String(appState.managingCollections));
+      document.getElementById('collection-manager').hidden = !appState.managingCollections;
+      const manageList = document.getElementById('collection-manage-list');
+      manageList.innerHTML = appState.managingCollections
+        ? appState.collections.map(item => `
+          <div class="collection-manage-row">
+            <span class="collection-manage-name">${escapeHtml(item.name)}</span>
+            <button type="button" class="btn btn-ghost btn-sm" aria-label="Hapus koleksi ${escapeHtml(item.name)}" onclick="deleteCollection('${escapeHtml(item.id)}')">Hapus</button>
+          </div>`).join('') || '<p class="collection-hint">Belum ada koleksi.</p>'
+        : '';
       document.getElementById('archive-heading').textContent = inCollections
         ? (collectionName(appState.selectedCollectionId) || 'Pilih koleksi') : 'Semua arsip';
     }
@@ -2074,6 +2120,7 @@
       appState.collectionsReady = false;
       appState.collectionError = '';
       appState.selectedCollectionId = '';
+      appState.managingCollections = false;
       appState.activeTab = 'all';
       const authScreen = document.getElementById(`auth-screen`);
       if (authScreen) authScreen.hidden = false;
