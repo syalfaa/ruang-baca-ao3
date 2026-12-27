@@ -769,14 +769,32 @@
       overflow-wrap: anywhere;
     }
 
-    .star-display {
-      display: inline-flex;
+    .archive-tabs, .collection-input-row, .collection-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
       align-items: center;
-      gap: 2px;
-      color: var(--secondary);
-      font-size: 0.875rem;
-      font-weight: 600;
     }
+    .archive-tabs { margin-bottom: var(--space-lg); }
+    .archive-tabs [aria-pressed="true"], .collection-list [aria-pressed="true"] {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .collection-panel {
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+    }
+    .collection-panel h2 { margin: 0; }
+    .collection-hint { color: var(--on-surface-variant); font-size: .875rem; overflow-wrap: anywhere; }
+    .collection-form { margin: var(--space-md) 0; }
+    .collection-input-row { margin-top: var(--space-sm); }
+    .collection-input-row input { flex: 1 1 180px; min-width: 0; }
+    .collection-item { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .collection-item button { overflow-wrap: anywhere; }
+    .collection-panel[hidden], .collection-form[hidden], #collection-setup-link[hidden] { display: none; }
 
     .star-icon {
       width: 16px;
@@ -1081,70 +1099,6 @@
       display: none;
     }
 
-    /* Rating Picker */
-    .rating-picker {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-xs);
-    }
-
-    .star-pick-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 44px;
-      min-height: 44px;
-      padding: 0;
-      border: var(--warm-hairline);
-      border-radius: var(--rounded);
-      background-color: var(--surface-container-low);
-      color: var(--star-empty);
-      cursor: pointer;
-      transition: background-color var(--dur-micro) var(--ease-out),
-                  color var(--dur-micro) var(--ease-out),
-                  transform var(--dur-micro) var(--ease-out);
-    }
-
-    .star-pick-btn:hover {
-      background-color: var(--surface-container);
-      transform: scale(1.04);
-    }
-
-    .star-pick-btn.is-selected {
-      background-color: var(--surface-container-high);
-      color: var(--secondary);
-      border-color: var(--secondary);
-    }
-
-    .rating-caption {
-      margin-left: var(--space-sm);
-      font-size: 0.875rem;
-      color: var(--on-surface-variant);
-    }
-
-    .rating-clear-btn {
-      margin-left: auto;
-      min-height: 44px;
-      padding: 0 var(--space-md);
-      border: var(--warm-hairline);
-      border-radius: var(--rounded-full);
-      background-color: transparent;
-      color: var(--on-surface-variant);
-      font-size: 0.8125rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .rating-clear-btn:hover {
-      background-color: var(--surface-container);
-      color: var(--on-surface);
-    }
-
-    .rating-clear-btn[hidden] {
-      display: none;
-    }
-
     .form-actions {
       display: flex;
       flex-wrap: wrap;
@@ -1398,7 +1352,25 @@
 
     <!-- Daftar Arsip -->
     <main class="archive-section" aria-live="polite">
-      <div class="ornament-rule" aria-hidden="true">◆ Koleksi Terarsip ◆</div>
+      <div class="archive-tabs" role="group" aria-label="Bagian arsip">
+        <button id="tab-all" class="btn btn-secondary" type="button" onclick="switchArchiveTab('all')" aria-pressed="true">Semua arsip</button>
+        <button id="tab-collections" class="btn btn-secondary" type="button" onclick="switchArchiveTab('collections')" aria-pressed="false">Koleksi</button>
+      </div>
+      <section id="collection-panel" class="collection-panel" hidden aria-label="Kelola koleksi">
+        <h2>Koleksi</h2>
+        <p class="collection-hint">Buat rak sesuai selera, misalnya Romance atau Angst. Pilih koleksi untuk melihat isinya.</p>
+        <p id="collection-setup" class="collection-hint" hidden></p>
+        <a id="collection-setup-link" class="fic-link-anchor" href="https://github.com/syalfaa/ruang-baca-ao3/blob/main/supabase/collections.sql" target="_blank" rel="noopener noreferrer" hidden>Buka SQL koleksi di GitHub</a>
+        <form id="collection-form" class="collection-form" onsubmit="createCollection(event)">
+          <label for="collection-name" class="form-label">Nama koleksi</label>
+          <div class="collection-input-row">
+            <input id="collection-name" class="form-input" maxlength="80" required placeholder="Contoh: Romance">
+            <button class="btn btn-primary" type="submit">Buat koleksi</button>
+          </div>
+        </form>
+        <div id="collection-list" class="collection-list"></div>
+      </section>
+      <div id="archive-heading" class="ornament-rule" aria-hidden="true">◆ Semua arsip ◆</div>
       <div id="archive-container"></div>
     </main>
 
@@ -1499,28 +1471,11 @@
         </div>
 
         <div class="form-field">
-          <span class="form-label" id="rating-group-label">
-            Rating pribadi 1–5 bintang <span class="badge-opt">(opsional)</span>
-          </span>
-          <div class="rating-picker" role="group" aria-labelledby="rating-group-label">
-            <button type="button" class="star-pick-btn" data-star="1" aria-label="1 bintang" aria-pressed="false" onclick="setFormRating(1)">
-              <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            </button>
-            <button type="button" class="star-pick-btn" data-star="2" aria-label="2 bintang" aria-pressed="false" onclick="setFormRating(2)">
-              <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            </button>
-            <button type="button" class="star-pick-btn" data-star="3" aria-label="3 bintang" aria-pressed="false" onclick="setFormRating(3)">
-              <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            </button>
-            <button type="button" class="star-pick-btn" data-star="4" aria-label="4 bintang" aria-pressed="false" onclick="setFormRating(4)">
-              <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            </button>
-            <button type="button" class="star-pick-btn" data-star="5" aria-label="5 bintang" aria-pressed="false" onclick="setFormRating(5)">
-              <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            </button>
-            <span id="form-rating-caption" class="rating-caption">Belum diberi rating</span>
-            <button type="button" id="btn-clear-rating" class="rating-clear-btn" onclick="setFormRating(0)" hidden>Hapus rating</button>
-          </div>
+          <label for="field-collection" class="form-label">Koleksi <span class="badge-opt">(opsional)</span></label>
+          <select id="field-collection" class="form-input">
+            <option value="">Tanpa koleksi</option>
+          </select>
+          <p class="collection-hint">Buat atau hapus koleksi melalui tab Koleksi.</p>
         </div>
 
         <div class="form-field">
@@ -1585,7 +1540,11 @@
       detailId: null,
       pendingDeleteId: null,
       detailConfirmDelete: false,
-      formRating: 0,
+      collections: [],
+      collectionsReady: false,
+      collectionError: '',
+      activeTab: 'all',
+      selectedCollectionId: '',
       formFavorite: false,
       duplicateEntryId: null
     };
@@ -1664,17 +1623,6 @@
       }
     }
 
-    function renderStarRow(rating) {
-      const count = Number(rating) || 0;
-      if (count < 1 || count > 5) return ``;
-      let starsHtml = ``;
-      for (let i = 1; i <= 5; i += 1) {
-        const filled = i <= count;
-        starsHtml += `<svg class="star-icon ${filled ? `` : `is-empty`}" viewBox="0 0 24 24" fill="${filled ? `currentColor` : `none`}" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
-      }
-      return `<div class="star-display" aria-label="Rating ${count} dari 5 bintang">${starsHtml}<span>${count}/5</span></div>`;
-    }
-
     function renderHeartSvg(isFav) {
       return `<svg class="star-icon" viewBox="0 0 24 24" fill="${isFav ? `currentColor` : `none`}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
     }
@@ -1745,7 +1693,7 @@
         title: String(row.title || ``),
         pairing: String(row.pairing || ``),
         review: String(row.review || ``),
-        rating: Number(row.rating) >= 1 && Number(row.rating) <= 5 ? Number(row.rating) : 0,
+        collectionId: row.collection_id || '',
         favorite: Boolean(row.favorite),
         createdAt: row.created_at || new Date().toISOString()
       };
@@ -1757,7 +1705,7 @@
         title: String(entry.title || ``).trim(),
         pairing: String(entry.pairing || ``),
         review: String(entry.review || ``),
-        rating: Number(entry.rating) >= 1 && Number(entry.rating) <= 5 ? Number(entry.rating) : null,
+        ...(appState.collectionsReady ? { collection_id: entry.collectionId || null } : {}),
         favorite: Boolean(entry.favorite),
         created_at: entry.createdAt || new Date().toISOString()
       };
@@ -1767,10 +1715,136 @@
       return `ruang-baca-supabase-migrated-v1-${userId}`;
     }
 
+    function archiveColumns() {
+      return 'id, link, title, pairing, review, favorite, created_at' +
+        (appState.collectionsReady ? ', collection_id' : '');
+    }
+
+    function collectionName(id) {
+      const collection = appState.collections.find(item => item.id === id);
+      return collection ? collection.name : '';
+    }
+
+    async function loadCollections() {
+      appState.collections = [];
+      appState.collectionsReady = false;
+      appState.collectionError = '';
+      try {
+        const { data, error } = await supabaseClient.from('collections')
+          .select('id, name').order('name');
+        if (error) {
+          appState.collectionError = ['42P01', 'PGRST205'].includes(error.code)
+            ? 'Aktifkan fitur ini dengan menjalankan supabase/collections.sql di SQL Editor Supabase, lalu muat ulang halaman.'
+            : 'Koleksi belum dapat dimuat. Periksa koneksi dan muat ulang halaman.';
+          return;
+        }
+        appState.collections = data || [];
+        appState.collectionsReady = true;
+      } catch (error) {
+        appState.collectionError = 'Koleksi belum dapat dimuat. Periksa koneksi dan muat ulang halaman.';
+      }
+    }
+
+    function populateCollectionSelect(selected) {
+      const select = document.getElementById('field-collection');
+      if (!select) return;
+      select.replaceChildren(new Option('Tanpa koleksi', ''));
+      appState.collections.forEach(item => select.add(new Option(item.name, item.id)));
+      select.value = appState.collections.some(item => item.id === selected) ? selected : '';
+      select.disabled = !appState.collectionsReady;
+    }
+
+    function switchArchiveTab(tab) {
+      appState.activeTab = tab === 'collections' ? 'collections' : 'all';
+      appState.pendingDeleteId = null;
+      renderArchive();
+    }
+
+    function renderCollectionUi() {
+      const inCollections = appState.activeTab === 'collections';
+      document.getElementById('tab-all').setAttribute('aria-pressed', String(!inCollections));
+      document.getElementById('tab-collections').setAttribute('aria-pressed', String(inCollections));
+      document.getElementById('collection-panel').hidden = !inCollections;
+      const setup = document.getElementById('collection-setup');
+      setup.hidden = !appState.collectionError;
+      setup.textContent = appState.collectionError;
+      document.getElementById('collection-setup-link').hidden =
+        !appState.collectionError.includes('SQL Editor');
+      document.getElementById('collection-form').hidden = !appState.collectionsReady;
+      const list = document.getElementById('collection-list');
+      list.innerHTML = appState.collections.map(item => {
+        const id = escapeHtml(item.id);
+        const count = appState.entries.filter(entry => entry.collectionId === item.id).length;
+        return `<div class="collection-item">
+          <button type="button" class="btn btn-secondary btn-sm" aria-pressed="${item.id === appState.selectedCollectionId}" onclick="selectCollection('${id}')">${escapeHtml(item.name)} (${count})</button>
+          <button type="button" class="btn btn-ghost btn-sm" aria-label="Hapus koleksi ${escapeHtml(item.name)}" onclick="deleteCollection('${id}')">Hapus</button>
+        </div>`;
+      }).join('') || (appState.collectionsReady ? '<p class="collection-hint">Belum ada koleksi.</p>' : '');
+      document.getElementById('archive-heading').textContent = inCollections
+        ? (collectionName(appState.selectedCollectionId) || 'Pilih koleksi') : 'Semua arsip';
+    }
+
+    function selectCollection(id) {
+      appState.selectedCollectionId = id;
+      appState.pendingDeleteId = null;
+      renderArchive();
+    }
+
+    async function createCollection(event) {
+      event.preventDefault();
+      if (!appState.collectionsReady || !appState.user) return;
+      const input = document.getElementById('collection-name');
+      const name = input.value.trim();
+      if (!name) return;
+      if (appState.collections.some(item => item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+        showToast('Nama koleksi sudah digunakan.');
+        return;
+      }
+      const button = document.querySelector('#collection-form button');
+      button.disabled = true;
+      try {
+        const { data, error } = await supabaseClient.from('collections')
+          .insert({ name, user_id: appState.user.id }).select('id, name').single();
+        if (error) {
+          showToast('Koleksi belum tersimpan. Periksa nama dan koneksi.');
+          return;
+        }
+        appState.collections.push(data);
+        appState.selectedCollectionId = data.id;
+        input.value = '';
+        renderArchive();
+        showToast('Koleksi berhasil dibuat.');
+      } catch (error) {
+        showToast('Koleksi belum tersimpan. Periksa koneksi.');
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function deleteCollection(id) {
+      const name = collectionName(id);
+      if (!name || !window.confirm('Hapus koleksi “' + name + '”? Fanfic di dalamnya tetap tersimpan di Semua arsip.')) return;
+      try {
+        const { error } = await supabaseClient.from('collections').delete().eq('id', id);
+        if (error) {
+          showToast('Koleksi belum terhapus. Periksa koneksi.');
+          return;
+        }
+        appState.collections = appState.collections.filter(item => item.id !== id);
+        appState.entries.forEach(entry => { if (entry.collectionId === id) entry.collectionId = ''; });
+        if (appState.selectedCollectionId === id) appState.selectedCollectionId = '';
+        renderArchive();
+        showToast('Koleksi dihapus. Fanfic tetap tersimpan.');
+      } catch (error) {
+        showToast('Koleksi belum terhapus. Periksa koneksi.');
+      }
+    }
+
     async function loadCloudArchive(user) {
+      await loadCollections();
       const result = await supabaseClient
         .from(`fanfics`)
-        .select(`id, link, title, pairing, review, rating, favorite, created_at`)
+        .select(`${archiveColumns()}`)
         .order(`created_at`, { ascending: false });
 
       if (result.error) throw result.error;
@@ -1802,7 +1876,7 @@
           const migration = await supabaseClient
             .from(`fanfics`)
             .insert(localEntriesToMigrate.map(mapEntryForDatabase))
-            .select(`id, link, title, pairing, review, rating, favorite, created_at`);
+            .select(`${archiveColumns()}`);
           if (migration.error) throw migration.error;
           const migratedRows = migration.data || [];
           rows = rows.concat(migratedRows);
@@ -1907,6 +1981,11 @@
     function closeAuthenticatedApp() {
       appState.user = null;
       appState.entries = [];
+      appState.collections = [];
+      appState.collectionsReady = false;
+      appState.collectionError = '';
+      appState.selectedCollectionId = '';
+      appState.activeTab = 'all';
       const authScreen = document.getElementById(`auth-screen`);
       if (authScreen) authScreen.hidden = false;
       document.body.removeAttribute(`data-authenticated`);
@@ -1960,9 +2039,12 @@
 
     function getFilteredEntries() {
       const query = appState.searchQuery.trim().toLowerCase();
-      if (!query) return appState.entries;
+      const entries = appState.activeTab === 'collections'
+        ? appState.entries.filter(entry => appState.selectedCollectionId && entry.collectionId === appState.selectedCollectionId)
+        : appState.entries;
+      if (!query) return entries;
 
-      return appState.entries.filter(function (entry) {
+      return entries.filter(function (entry) {
         const haystack = [
           entry.title || ``,
           entry.pairing || ``,
@@ -1975,9 +2057,18 @@
 
     function renderArchive() {
       updateSummaryCounts();
+      renderCollectionUi();
       const container = document.getElementById(`archive-container`);
       if (!container) return;
 
+      if (appState.activeTab === 'collections' && !appState.selectedCollectionId) {
+        container.innerHTML = '<p class="collection-hint">Pilih koleksi di atas untuk melihat fanfic di dalamnya.</p>';
+        return;
+      }
+      if (appState.activeTab === 'collections' && !appState.entries.some(entry => entry.collectionId === appState.selectedCollectionId)) {
+        container.innerHTML = '<p class="collection-hint">Koleksi ini masih kosong. Edit fanfic dan pilih koleksi ini untuk menambahkannya.</p>';
+        return;
+      }
       if (appState.entries.length === 0) {
         container.innerHTML = `
           <div class="empty-state">
@@ -1986,7 +2077,7 @@
             </div>
             <h2 class="empty-title">Belum ada fanfic di arsipmu</h2>
             <p class="empty-desc">
-              Simpan link AO3, judul, pairing, rating, dan catatan pribadimu di sini.
+              Simpan link AO3, judul, pairing, dan catatan pribadimu di sini.
             </p>
             <button type="button" class="btn btn-primary" onclick="openAddForm()">
               Tambah fanfic
@@ -2026,8 +2117,7 @@
         const linkIsSafe = isSafeLinkHref(entry.link);
         const isFav = Boolean(entry.favorite);
         const isConfirmingDelete = appState.pendingDeleteId === entry.id;
-        const ratingHtml = renderStarRow(entry.rating);
-        const addedLabel = formatIndonesianDate(entry.createdAt);
+          const addedLabel = formatIndonesianDate(entry.createdAt);
 
         const linkElement = linkIsSafe
           ? `<a class="fic-link-anchor js-ao3-link" href="${safeLinkText}" rel="noopener noreferrer">${safeLinkText}</a>`
@@ -2067,10 +2157,10 @@
               </button>
             </div>
 
-            ${(safePairing || ratingHtml) ? `
+            ${(safePairing || collectionName(entry.collectionId)) ? `
               <div class="card-meta-badges">
                 ${safePairing ? `<span class="pairing-pill">${safePairing}</span>` : ``}
-                ${ratingHtml}
+                ${entry.collectionId && collectionName(entry.collectionId) ? `<span class="pairing-pill">${escapeHtml(collectionName(entry.collectionId))}</span>` : ``}
               </div>
             ` : ``}
 
@@ -2246,28 +2336,6 @@
       }
     }
 
-    function setFormRating(stars) {
-      const next = (appState.formRating === stars && stars > 0) ? 0 : stars;
-      appState.formRating = next;
-
-      const btns = document.querySelectorAll(`.star-pick-btn`);
-      btns.forEach(function (btn) {
-        const val = Number(btn.getAttribute(`data-star`));
-        const selected = val <= next && next > 0;
-        btn.classList.toggle(`is-selected`, selected);
-        btn.setAttribute(`aria-pressed`, val === next && next > 0 ? `true` : `false`);
-      });
-
-      const caption = document.getElementById(`form-rating-caption`);
-      const clearBtn = document.getElementById(`btn-clear-rating`);
-      if (caption) {
-        caption.textContent = next > 0 ? `${next} dari 5 bintang` : `Belum diberi rating`;
-      }
-      if (clearBtn) {
-        clearBtn.hidden = next === 0;
-      }
-    }
-
     function updateFormFavoriteUi() {
       const btn = document.getElementById(`btn-form-favorite`);
       if (!btn) return;
@@ -2287,8 +2355,7 @@
       clearFieldError(`link`);
       clearFieldError(`title`);
       updateDuplicateNotice(null);
-      appState.formRating = 0;
-      setFormRating(0);
+      populateCollectionSelect(appState.activeTab === 'collections' ? appState.selectedCollectionId : '');
       appState.formFavorite = false;
       updateFormFavoriteUi();
     }
@@ -2333,12 +2400,7 @@
       if (pairingInput) pairingInput.value = entry.pairing || ``;
       if (reviewInput) reviewInput.value = entry.review || ``;
 
-      appState.formRating = 0;
-      if (entry.rating > 0) {
-        setFormRating(Number(entry.rating));
-      } else {
-        setFormRating(0);
-      }
+      populateCollectionSelect(entry.collectionId || '');
 
       appState.formFavorite = Boolean(entry.favorite);
       updateFormFavoriteUi();
@@ -2368,6 +2430,7 @@
       const rawTitle = titleInput ? titleInput.value : ``;
       const rawPairing = pairingInput ? pairingInput.value.trim() : ``;
       const rawReview = reviewInput ? reviewInput.value.trim() : ``;
+      const collectionId = document.getElementById('field-collection').value || '';
 
       let hasError = false;
       clearFieldError(`link`);
@@ -2409,7 +2472,7 @@
               title: rawTitle.trim(),
               pairing: rawPairing,
               review: rawReview,
-              rating: appState.formRating,
+              collectionId,
               favorite: Boolean(appState.formFavorite)
             });
             delete payload.created_at;
@@ -2417,7 +2480,7 @@
               .from(`fanfics`)
               .update(payload)
               .eq(`id`, existing.id)
-              .select(`id, link, title, pairing, review, rating, favorite, created_at`)
+              .select(`${archiveColumns()}`)
               .single();
             if (error) {
               showToast(`Perubahan belum tersimpan. Periksa koneksi lalu coba lagi.`);
@@ -2431,14 +2494,14 @@
             title: rawTitle.trim(),
             pairing: rawPairing,
             review: rawReview,
-            rating: appState.formRating,
+            collectionId,
             favorite: Boolean(appState.formFavorite),
             createdAt: new Date().toISOString()
           });
           const { data, error } = await supabaseClient
             .from(`fanfics`)
             .insert(payload)
-            .select(`id, link, title, pairing, review, rating, favorite, created_at`)
+            .select(`${archiveColumns()}`)
             .single();
           if (error) {
             showToast(`Fanfic belum tersimpan. Periksa koneksi lalu coba lagi.`);
@@ -2482,9 +2545,6 @@
       const safeLinkText = escapeHtml(entry.link);
       const linkIsSafe = isSafeLinkHref(entry.link);
       const safePairing = entry.pairing ? escapeHtml(entry.pairing) : `Tidak diisi`;
-      const ratingHtml = entry.rating > 0
-        ? renderStarRow(entry.rating)
-        : `<p class="detail-value">Belum diberi rating</p>`;
       const reviewHtml = entry.review
         ? `<p class="detail-review-text">${escapeHtml(entry.review)}</p>`
         : `<p class="detail-value">Belum ada review atau catatan pribadi.</p>`;
@@ -2527,8 +2587,8 @@
         </div>
 
         <div class="detail-row">
-          <span class="detail-label">Rating Pribadi</span>
-          ${ratingHtml}
+          <span class="detail-label">Koleksi</span>
+          <p class="detail-value">${escapeHtml(collectionName(entry.collectionId) || 'Tanpa koleksi')}</p>
         </div>
 
         <div class="detail-row">
@@ -2606,7 +2666,7 @@
 
     function exportArchive(format) {
       const feedbackEl = document.getElementById(`export-feedback`);
-      if (appState.entries.length === 0) {
+      if (appState.entries.length === 0 && (format === `csv` || appState.collections.length === 0)) {
         if (feedbackEl) {
           feedbackEl.textContent = `Belum ada fanfic untuk diunduh.`;
           feedbackEl.hidden = false;
@@ -2624,7 +2684,7 @@
           `Judul`,
           `Pairing`,
           `Review/Catatan`,
-          `Rating`,
+          `Koleksi`,
           `Favorit`,
           `Tanggal Ditambahkan`
         ];
@@ -2634,7 +2694,7 @@
             csvCell(entry.title),
             csvCell(entry.pairing || ``),
             csvCell(entry.review || ``),
-            csvCell(entry.rating > 0 ? entry.rating : ``),
+            csvCell(collectionName(entry.collectionId)),
             csvCell(entry.favorite ? `Ya` : `Tidak`),
             csvCell(entry.createdAt || ``)
           ].join(`,`);
@@ -2643,7 +2703,11 @@
         contentType = `text/csv`;
         filename = `ruang-baca-arsip.csv`;
       } else {
-        content = JSON.stringify(appState.entries, null, 2);
+        content = JSON.stringify({
+          version: 2,
+          entries: appState.entries,
+          collections: appState.collections
+        }, null, 2);
         contentType = `text/plain`;
         filename = `ruang-baca-arsip.json`;
       }
@@ -2688,9 +2752,36 @@
         const sourceEntries = Array.isArray(parsed)
           ? parsed
           : parsed && Array.isArray(parsed.entries) ? parsed.entries : [];
-        if (sourceEntries.length === 0) {
+        const sourceCollections = parsed && !Array.isArray(parsed) && Array.isArray(parsed.collections)
+          ? parsed.collections : [];
+        if (sourceEntries.length === 0 && sourceCollections.length === 0) {
           showToast(`File JSON ini tidak berisi arsip fanfic.`);
           return;
+        }
+
+        if (sourceCollections.length && !appState.collectionsReady) {
+          showToast('Aktifkan fitur Koleksi di Supabase sebelum mengimpor cadangan ini.');
+          return;
+        }
+        const importedCollectionIds = new Map();
+        for (const item of sourceCollections) {
+          if (!item || !item.id || typeof item.name !== 'string') continue;
+          const name = item.name.trim();
+          if (!name || name.length > 80) continue;
+          let collection = appState.collections.find(existing =>
+            existing.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+          if (!collection) {
+            const { data, error } = await supabaseClient.from('collections')
+              .insert({ name, user_id: appState.user.id }).select('id, name').single();
+            if (error) {
+              renderArchive();
+              showToast('Impor koleksi terhenti. Periksa koneksi lalu coba lagi.');
+              return;
+            }
+            collection = data;
+            appState.collections.push(collection);
+          }
+          importedCollectionIds.set(String(item.id), collection.id);
         }
 
         const knownLinks = new Set(appState.entries.map(function (item) {
@@ -2703,7 +2794,7 @@
             title: String(item.title || ``).trim(),
             pairing: String(item.pairing || ``),
             review: String(item.review || ``),
-            rating: Number(item.rating) >= 1 && Number(item.rating) <= 5 ? Number(item.rating) : 0,
+            collectionId: importedCollectionIds.get(String(item.collectionId || '')) || '',
             favorite: Boolean(item.favorite),
             createdAt: item.createdAt || item.created_at || new Date().toISOString()
           };
@@ -2715,14 +2806,17 @@
         });
 
         if (entriesToImport.length === 0) {
-          showToast(`Tidak ada arsip baru untuk diimpor. Link yang sama dilewati.`);
+          renderArchive();
+          showToast(sourceCollections.length
+            ? 'Koleksi dipulihkan. Tidak ada fanfic baru untuk diimpor.'
+            : 'Tidak ada arsip baru untuk diimpor. Link yang sama dilewati.');
           return;
         }
 
         const { data, error } = await supabaseClient
           .from(`fanfics`)
           .insert(entriesToImport.map(mapEntryForDatabase))
-          .select(`id, link, title, pairing, review, rating, favorite, created_at`);
+          .select(`${archiveColumns()}`);
         if (error) {
           showToast(`Impor gagal. Periksa koneksi lalu coba lagi.`);
           return;
