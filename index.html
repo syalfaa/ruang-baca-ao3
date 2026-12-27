@@ -792,6 +792,10 @@
     .collection-form { margin: var(--space-md) 0; }
     .collection-input-row { margin-top: var(--space-sm); }
     .collection-input-row input { flex: 1 1 180px; min-width: 0; }
+    .inline-collection { display: flex; flex-direction: column; gap: var(--space-sm); }
+    .inline-collection[hidden] { display: none; }
+    .inline-collection-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+    #btn-inline-collection { align-self: flex-start; }
     .collection-item { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
     .collection-item button { overflow-wrap: anywhere; }
     .collection-panel[hidden], .collection-form[hidden], #collection-setup-link[hidden] { display: none; }
@@ -1475,7 +1479,17 @@
           <select id="field-collection" class="form-input">
             <option value="">Tanpa koleksi</option>
           </select>
-          <p class="collection-hint">Buat atau hapus koleksi melalui tab Koleksi.</p>
+          <button id="btn-inline-collection" type="button" class="btn btn-secondary btn-sm" onclick="toggleInlineCollection(true)" aria-expanded="false" aria-controls="inline-collection">+ Buat koleksi baru</button>
+          <div id="inline-collection" class="inline-collection" hidden>
+            <label for="inline-collection-name" class="form-label">Nama koleksi baru</label>
+            <input id="inline-collection-name" class="form-input" maxlength="80" placeholder="Contoh: Romance" onkeydown="handleInlineCollectionKey(event)">
+            <div class="inline-collection-actions">
+              <button id="btn-save-inline-collection" type="button" class="btn btn-primary btn-sm" onclick="saveInlineCollection()">Buat dan pilih</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="toggleInlineCollection(false)">Batal</button>
+            </div>
+            <p id="inline-collection-message" class="collection-hint" role="status" aria-live="polite"></p>
+          </div>
+          <p id="form-collection-hint" class="collection-hint">Pilih koleksi yang ada atau buat koleksi baru di sini.</p>
         </div>
 
         <div class="form-field">
@@ -1752,6 +1766,81 @@
       appState.collections.forEach(item => select.add(new Option(item.name, item.id)));
       select.value = appState.collections.some(item => item.id === selected) ? selected : '';
       select.disabled = !appState.collectionsReady;
+      const createButton = document.getElementById('btn-inline-collection');
+      const hint = document.getElementById('form-collection-hint');
+      createButton.disabled = !appState.collectionsReady;
+      hint.textContent = appState.collectionsReady
+        ? 'Pilih koleksi yang ada atau buat koleksi baru di sini.'
+        : (appState.collectionError || 'Koleksi belum tersedia. Muat ulang halaman.');
+    }
+
+    function toggleInlineCollection(open) {
+      const panel = document.getElementById('inline-collection');
+      const button = document.getElementById('btn-inline-collection');
+      const input = document.getElementById('inline-collection-name');
+      const message = document.getElementById('inline-collection-message');
+      panel.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      message.textContent = '';
+      if (open) input.focus();
+      else input.value = '';
+    }
+
+    function handleInlineCollectionKey(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        event.stopPropagation();
+        saveInlineCollection();
+      }
+    }
+
+    async function saveInlineCollection() {
+      const input = document.getElementById('inline-collection-name');
+      const message = document.getElementById('inline-collection-message');
+      const button = document.getElementById('btn-save-inline-collection');
+      const name = input.value.trim();
+      if (!name) {
+        message.textContent = 'Tulis nama koleksi terlebih dahulu.';
+        input.focus();
+        return;
+      }
+      if (!appState.collectionsReady || !appState.user || button.disabled) return;
+      const existing = appState.collections.find(item =>
+        item.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+      if (existing) {
+        populateCollectionSelect(existing.id);
+        toggleInlineCollection(false);
+        document.getElementById('field-collection').focus();
+        showToast('Koleksi yang sudah ada dipilih.');
+        return;
+      }
+      button.disabled = true;
+      message.textContent = 'Membuat koleksi…';
+      const submit = document.querySelector('#fic-form .form-actions button[type="submit"]');
+      submit.disabled = true;
+      try {
+        const { data, error } = await supabaseClient.from('collections')
+          .insert({ name, user_id: appState.user.id }).select('id, name').single();
+        if (error) {
+          message.textContent = 'Koleksi belum tersimpan. Periksa nama dan koneksi.';
+          return;
+        }
+        appState.collections.push(data);
+        renderArchive();
+        const formOpen = !document.getElementById('form-backdrop').hidden;
+        const panelOpen = !document.getElementById('inline-collection').hidden;
+        if (formOpen && panelOpen) {
+          populateCollectionSelect(data.id);
+          toggleInlineCollection(false);
+          document.getElementById('field-collection').focus();
+        }
+        showToast('Koleksi berhasil dibuat.');
+      } catch (error) {
+        message.textContent = 'Koleksi belum tersimpan. Periksa koneksi.';
+      } finally {
+        button.disabled = false;
+        submit.disabled = false;
+      }
     }
 
     function switchArchiveTab(tab) {
@@ -2355,6 +2444,7 @@
       clearFieldError(`link`);
       clearFieldError(`title`);
       updateDuplicateNotice(null);
+      toggleInlineCollection(false);
       populateCollectionSelect(appState.activeTab === 'collections' ? appState.selectedCollectionId : '');
       appState.formFavorite = false;
       updateFormFavoriteUi();
